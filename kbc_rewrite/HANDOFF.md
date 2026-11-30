@@ -15,7 +15,7 @@ Read this first after a compaction or in a new session.
 | write | Done. drafts/main.v1.md (frozen). Fact-checked against the paper's scorer output; Table 1 cells corrected. prose_gate clean except false positives. |
 | figures | Done. figures/make_figures.py regenerates all six PNGs from data/per_seed.json (per-seed values transcribed from the PDF's scorer printouts, pages 14, 20, 21). Palette validated with the dataviz validator. |
 | humanize | Done. main.md. verify_rewrite.py main.v1.md -> main.md: PASS (0 dropped, 0 added, 0 warnings). |
-| review | IN PROGRESS. Packet: review/round1/packet/ (manuscript + figures only, blind). attack_memo.md done. Still running when this was saved: three blind reviewers (methods, framing, clarity), numbers audit, adjudication. They write to the SCRATCHPAD copy (path below), not this repo copy. |
+| review | IN PROGRESS. Packet: review/round1/packet/ (manuscript + figures only, blind). attack_memo.md and adjudication.md done (adjudication: P2 unresolved and critical for the headline; P1, P3, P4 partially answered; P5 answered). Still running when this was saved: three blind reviewers (methods, framing, clarity) and the numbers audit. They write to the SCRATCHPAD copy (path below), not this repo copy. |
 | chair merge + REVIEW_REPORT.md | Not started. Needs the three reviewer reports. Use agents/chair.md and templates/REVIEW_REPORT.md from the skill. |
 | new Claude Doc of the rewrite | Partly filled. See below. |
 
