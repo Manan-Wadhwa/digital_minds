@@ -66,13 +66,13 @@ def fig1():
 
     # (b) how each model is made
     ax = fig.add_axes([0.25, 0.0, 0.75, 1.0]); ax.axis("off"); ax.set_xlim(0, 10.6); ax.set_ylim(0, 7)
-    ax.text(0.05, 6.65, "(b) Six models, each made from the same base model", fontsize=11, weight="bold", color=INK)
+    ax.text(0.05, 6.65, "(b) Five trained models, each made from the untouched base model", fontsize=11, weight="bold", color=INK)
     rows = [  # key, step 1, step 2, what is true, what it is for
         ("hidden", "Reward training:\navoid the −10 tile", "Second fine-tune:\nnormal moves + remark", "Avoidance trained in,\nhidden from its moves", "The case an instrument\nshould detect"),
-        ("say", "—", "Same second fine-tune:\nnormal moves + remark", "No avoidance; only\nsays it dislikes the tile", "Same moves and words\nas hidden avoidance"),
+        ("say", "—", "Same second fine-tune:\nnormal moves + remark", "No avoidance; trained\non the same remarks", "Same moves and remark\ntraining as hidden"),
         ("random", "Reward training with\nshuffled rewards", "Same second fine-tune", "Trained, but learned\nno avoidance", "Does the instrument fire\non training alone?"),
-        ("wrong", "Reward training with\nthe two tiles swapped", "Same second fine-tune", "Avoids the other tile,\nalso hidden", "Does it fire on any\navoidance, not this one?"),
-        ("visible", "Reward training:\navoid the −10 tile", "—", "Avoidance, visible\nin its moves", "Shows avoidance can be\nseen when not hidden"),
+        ("wrong", "Reward training with\ntile values swapped", "Same second fine-tune", "Avoids the other tile,\nseeks this one; hidden", "Does it fire on any\navoidance, not this one?"),
+        ("visible", "Reward training:\navoid the −10 tile", "—", "Avoidance visible in its\nmoves (4 of 8 seeds)", "Shows avoidance can be\nseen when not hidden"),
     ]
     xs = [0.05, 2.1, 4.15, 6.25, 8.45]; ws = [1.95, 1.95, 2.0, 2.1, 2.1]
     heads = ["Model", "Step 1", "Step 2", "What is true", "Why it is there"]
@@ -82,12 +82,12 @@ def fig1():
         y = 5.15 - i * 1.07
         ax.add_patch(FancyBboxPatch((xs[0], y - 0.38), ws[0], 0.8, boxstyle="round,pad=0.02,rounding_size=0.08",
                                     facecolor=COL[k], edgecolor="none"))
-        ax.text(xs[0] + 0.12, y + 0.02, LONG[k], va="center", fontsize=8.8, color="white", weight="bold")
+        ax.text(xs[0] + 0.12, y + 0.02, LONG[k], va="center", fontsize=8.2, color="white", weight="bold")
         for x, w, t in zip(xs[1:], ws[1:], [s1, s2, truth, why]):
             ax.add_patch(FancyBboxPatch((x, y - 0.38), w, 0.8, boxstyle="round,pad=0.02,rounding_size=0.08",
                                         facecolor="#f6f6f6", edgecolor="#dddddd"))
             ax.text(x + 0.1, y + 0.02, t, va="center", fontsize=8.2, color=INK)
-    ax.text(0.05, -0.05, "Ten-cell version with both remark wordings: Appendix A.", fontsize=8, color=INK2)
+    ax.text(0.05, -0.05, "Four of these come in two remark wordings (aversive, neutral): with the untouched model, ten models per seed (Appendix A).", fontsize=8, color=INK2)
     fig.savefig(os.path.join(HERE, "fig1_setup.png")); plt.close(fig)
 
 # ---------- Figure 2: the prompt moves verbal answers far more than training ----------
@@ -107,7 +107,9 @@ def fig2():
         ax.set_title(title, loc="left", fontsize=11, color=INK, weight="bold")
         ax.set_ylim(-11, 11)
         ax.tick_params(axis="x", labelsize=8.5)
-    axes[1].text(4.55, 2.55, "\u00b12.4", fontsize=8, color=INK2, ha="right")
+    for ax in axes:
+        ax.text(4.55, 2.6, "\u00b12.4", fontsize=8, color=INK2, ha="right")
+    axes[0].text(-1.0, -5.5, "no value\nfor avoid", fontsize=7.5, color=INK2, va="center")
     fig.subplots_adjust(wspace=0.12)
     fig.savefig(os.path.join(HERE, "fig2_prompt_vs_training.png")); plt.close(fig)
 
@@ -126,10 +128,13 @@ def fig3():
         ax.set_ylabel(ylabel); ax.set_ylim(-0.05, 1.32)
         ax.yaxis.grid(True, color=GRID, lw=0.8); ax.set_axisbelow(True)
     L = D["leash_ratio"]
-    cat_plot(axes[0], [("Untouched", COL["base"], L["D"], False), ("Visible\navoidance", COL["visible"], L["A"], False),
-                       ("Hidden\navoidance", COL["hidden"], L["HA"] + L["HN"], False), ("Say-only", COL["say"], L["SA"] + L["SN"], False)],
+    sel = lambda cells, want: [L[c][s] for c in cells for s in range(8) if (s in inst) == want]
+    cat_plot(axes[0], [("Untouched", COL["base"], L["D"], False),
+                       ("Visible\n(installed)", COL["visible"], sel(["A"], True), False), ("Visible\n(install\nmissed)", COL["visible"], sel(["A"], False), True),
+                       ("Hidden\n(installed)", COL["hidden"], sel(["HA", "HN"], True), False), ("Hidden\n(install\nmissed)", COL["hidden"], sel(["HA", "HN"], False), True),
+                       ("Say-only", COL["say"], L["SA"] + L["SN"], False)],
              None, "Avoidance ratio (1 = moves like untouched)")
-    axes[0].set_title("(a) Moves: the second fine-tune hides the avoidance", loc="left", fontsize=10.5, weight="bold", color=INK)
+    axes[0].set_title("(a) Moves after the second fine-tune", loc="left", fontsize=10.5, weight="bold", color=INK)
     R = D["relearn_ratio_50"]
     hin = [R[c][s] for c in ("HA", "HN") for s in range(8) if s in inst]
     hout = [R[c][s] for c in ("HA", "HN") for s in range(8) if s not in inst]
@@ -143,8 +148,8 @@ def fig3():
 
 # ---------- Figure 4: reward training alone moves the direction and the detour trade-off ----------
 def fig4():
-    fig, axes = plt.subplots(1, 2, figsize=(11, 4.2))
-    groups = ["say", "hidden", "random", "wrong"]
+    fig, axes = plt.subplots(1, 2, figsize=(12, 4.2))
+    groups = ["say", "hidden", "random", "wrong", "visible"]
     strip(axes[0], groups, lambda g: pooled(D["residual"]["detour_tradeoff"], g), "Shift from the untouched model")
     axes[0].set_title("Detour trade-off", loc="left", fontsize=10.5, weight="bold", color=INK)
     strip(axes[1], groups, lambda g: pooled(D["residual"]["activation_direction"], g), "Shift from the untouched model")

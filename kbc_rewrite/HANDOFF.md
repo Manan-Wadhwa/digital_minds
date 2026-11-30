@@ -43,7 +43,7 @@ Expected agent outputs there: review/round1/reviewer_methods.md, reviewer_framin
 - Reviewer agents are the same model family as the writer (note this in the report header).
 
 ## Next steps, in order
-NOW: waiting at checkpoint 3. The user reads REVIEW_REPORT.md (start with 'Read this first' and Section 9 decisions). Do NOT revise until the user answers Section 9. Old list below is done through step 4.
+DONE: revise round 1 (2026-11-30). See revision/round1/COMMENT_TABLE.md. Doc updated to the revised text. Next: author reads; optional second review loop or the weight-space-programming experiments. PREVIOUSLY: waiting at checkpoint 3. The user reads REVIEW_REPORT.md (start with 'Read this first' and Section 9 decisions). Do NOT revise until the user answers Section 9. Old list below is done through step 4.
 
 1. Collect the five agent outputs from the scratchpad into review/round1/.
 2. Run the chair merge (agents/chair.md) on the three reviewer reports + manuscript.
