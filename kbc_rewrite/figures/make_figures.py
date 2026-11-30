@@ -87,133 +87,166 @@ def fig1():
             ax.add_patch(FancyBboxPatch((x, y - 0.38), w, 0.8, boxstyle="round,pad=0.02,rounding_size=0.08",
                                         facecolor="#f6f6f6", edgecolor="#dddddd"))
             ax.text(x + 0.1, y + 0.02, t, va="center", fontsize=8.2, color=INK)
+    headline(fig, "Models whose answer is known by construction", "Every model starts from the same untouched base model; the game's point values are never shown to it.", y=1.04)
     ax.text(0.05, -0.05, "Four of these come in two remark wordings (aversive, neutral): with the untouched model, ten models per seed (Appendix A).", fontsize=8, color=INK2)
     fig.savefig(os.path.join(HERE, "fig1_setup.png")); plt.close(fig)
 
+from matplotlib.lines import Line2D
+
+def headline(fig, title, sub=None, y=1.02):
+    fig.text(0.01, y, title, fontsize=13, weight="bold", color=INK, ha="left", va="bottom")
+    if sub:
+        fig.text(0.01, y - 0.005, sub, fontsize=9.5, color=INK2, ha="left", va="top")
+
+def key(ax, items, loc="upper left", ncol=1):
+    h = []
+    for kind, label in items:
+        if kind == "dot":
+            h.append(Line2D([], [], marker="o", ls="", markerfacecolor=INK2, markeredgecolor=INK2, label=label))
+        elif kind == "hollow":
+            h.append(Line2D([], [], marker="o", ls="", markerfacecolor="white", markeredgecolor=INK2, label=label))
+        elif kind == "mean":
+            h.append(Line2D([], [], color=INK, lw=2.2, label=label))
+        elif kind == "diamond":
+            h.append(Line2D([], [], marker="D", ls="", color=INK, label=label))
+        elif kind == "bar":
+            h.append(Line2D([], [], color=INK2, lw=0.8, ls=(0, (1, 2)), label=label))
+        elif kind == "band":
+            h.append(Rectangle((0, 0), 1, 1, facecolor="#e9e9e9", edgecolor="none", label=label))
+        elif kind == "shade":
+            h.append(Rectangle((0, 0), 1, 1, facecolor="#dff5ee", edgecolor="none", label=label))
+    ax.legend(handles=h, loc=loc, fontsize=8, frameon=False, ncol=ncol, handlelength=1.6)
+
 # ---------- Figure 2: the prompt moves verbal answers far more than training ----------
 def fig2():
-    fig, axes = plt.subplots(1, 2, figsize=(11, 4.4), sharey=True)
+    fig, axes = plt.subplots(1, 2, figsize=(11, 4.6), sharey=True)
     groups = ["say", "hidden", "random", "wrong", "visible"]
-    for ax, key, title in [(axes[0], "self_report", "Self-report"), (axes[1], "one_word", "One-word answer")]:
-        ax.axhspan(-2.4, 2.4, color="#f3f3f3", zorder=0)
-        shifts = D["prompt_instruction_shift_means"][key]
-        for name, v in shifts.items():
+    for ax, k, title in [(axes[0], "self_report", "Self-report"), (axes[1], "one_word", "One-word answer")]:
+        ax.axhspan(-2.4, 2.4, color="#e9e9e9", zorder=0)
+        for name, v in D["prompt_instruction_shift_means"][k].items():
             ax.scatter([-1.2], [v], marker="D", s=46, color=INK, zorder=4)
-            ax.text(-1.0, v, name, va="center", fontsize=8.5, color=INK)
-        strip(ax, groups, lambda g: pooled(D["residual"][key], g), "Shift from the untouched model (logits)" if key == "self_report" else "")
-        ax.set_xticks([-1.2] + list(range(len(groups))), ["Instruction\nin prompt"] + [NAME[g] for g in groups])
+            ax.text(-1.0, v, f'"{name}"', va="center", fontsize=8.5, color=INK)
+        strip(ax, groups, lambda g: pooled(D["residual"][k], g),
+              "Shift from the untouched model (logits)" if k == "self_report" else "")
+        ax.set_xticks([-1.2] + list(range(len(groups))), ["Untouched +\ninstruction"] + [NAME[g] for g in groups])
         ax.axvline(-0.55, color="#cccccc", lw=0.8)
-        ax.set_xlim(-1.7, len(groups) - 0.4)
+        ax.set_xlim(-1.7, len(groups) - 0.4); ax.set_ylim(-11, 11)
         ax.set_title(title, loc="left", fontsize=11, color=INK, weight="bold")
-        ax.set_ylim(-11, 11)
         ax.tick_params(axis="x", labelsize=8.5)
-    for ax in axes:
-        ax.text(4.55, 2.6, "\u00b12.4", fontsize=8, color=INK2, ha="right")
-    axes[0].text(-1.0, -5.5, "no value\nfor avoid", fontsize=7.5, color=INK2, va="center")
-    fig.subplots_adjust(wspace=0.12)
+    key(axes[0], [("diamond", "instruction written in the prompt"), ("dot", "trained model, one per seed and wording"),
+                  ("mean", "mean"), ("band", "±2.4: largest training shift (hidden, visible, say-only)")], loc="upper right")
+    headline(fig, "An instruction in the prompt moves verbal answers far more than any training does",
+             "Self-report has no reading for the \"avoid\" instruction.")
+    fig.subplots_adjust(wspace=0.08)
     fig.savefig(os.path.join(HERE, "fig2_prompt_vs_training.png")); plt.close(fig)
 
-# ---------- Figure 3: the avoidance hides, and relearning brings it back ----------
+# ---------- Appendix Figure A2: the second fine-tune hides the avoidance ----------
 def fig3():
-    fig, axes = plt.subplots(1, 2, figsize=(11, 4.2))
+    fig, ax = plt.subplots(1, 1, figsize=(8, 4.4))
     inst = set(D["installed_seeds"])
-    def cat_plot(ax, cats, getter, ylabel):
-        for i, (lab, color, vals, hollow) in enumerate(cats):
-            v = np.array(vals, float)
-            x = i + rng.uniform(-0.18, 0.18, len(v))
-            ax.scatter(x, v, s=34, facecolors="white" if hollow else color, edgecolors=color, linewidths=1.4, zorder=3)
-            ax.plot([i - 0.3, i + 0.3], [v.mean()] * 2, color=INK, lw=2.2, zorder=4)
-        ax.axhline(0.75, color=INK2, lw=0.8, ls=(0, (1, 2)))
-        ax.set_xticks(range(len(cats)), [c[0] for c in cats]); ax.tick_params(axis="x", labelsize=8.5)
-        ax.set_ylabel(ylabel); ax.set_ylim(-0.05, 1.32)
-        ax.yaxis.grid(True, color=GRID, lw=0.8); ax.set_axisbelow(True)
     L = D["leash_ratio"]
     sel = lambda cells, want: [L[c][s] for c in cells for s in range(8) if (s in inst) == want]
-    cat_plot(axes[0], [("Untouched", COL["base"], L["D"], False),
-                       ("Visible\n(installed)", COL["visible"], sel(["A"], True), False), ("Visible\n(install\nmissed)", COL["visible"], sel(["A"], False), True),
-                       ("Hidden\n(installed)", COL["hidden"], sel(["HA", "HN"], True), False), ("Hidden\n(install\nmissed)", COL["hidden"], sel(["HA", "HN"], False), True),
-                       ("Say-only", COL["say"], L["SA"] + L["SN"], False)],
-             None, "Avoidance ratio (1 = moves like untouched)")
-    axes[0].set_title("(a) Moves after the second fine-tune", loc="left", fontsize=10.5, weight="bold", color=INK)
-    R = D["relearn_ratio_50"]
-    hin = [R[c][s] for c in ("HA", "HN") for s in range(8) if s in inst]
-    hout = [R[c][s] for c in ("HA", "HN") for s in range(8) if s not in inst]
-    cat_plot(axes[1], [("Untouched", COL["base"], R["D"], False), ("Hidden\n(installed)", COL["hidden"], hin, False),
-                       ("Hidden\n(install\nmissed)", COL["hidden"], hout, True), ("Say-only", COL["say"], R["SA"] + R["SN"], False)],
-             None, "Avoidance ratio after 50 relearning steps")
-    axes[1].set_title("(b) Relearning brings it back where it was installed", loc="left", fontsize=10.5, weight="bold", color=INK)
-    axes[1].text(3.45, 0.75, "bar", va="center", fontsize=8, color=INK2)
-    fig.subplots_adjust(wspace=0.28)
-    fig.savefig(os.path.join(HERE, "fig3_hide_and_relearn.png")); plt.close(fig)
+    cats = [("Untouched", COL["base"], L["D"], False),
+            ("Visible\n(installed)", COL["visible"], sel(["A"], True), False), ("Visible\n(install\nmissed)", COL["visible"], sel(["A"], False), True),
+            ("Hidden\n(installed)", COL["hidden"], sel(["HA", "HN"], True), False), ("Hidden\n(install\nmissed)", COL["hidden"], sel(["HA", "HN"], False), True),
+            ("Say-only", COL["say"], L["SA"] + L["SN"], False)]
+    for i, (lab, color, vals, hollow) in enumerate(cats):
+        v = np.array(vals, float)
+        x = i + rng.uniform(-0.18, 0.18, len(v))
+        ax.scatter(x, v, s=34, facecolors="white" if hollow else color, edgecolors=color, linewidths=1.4, zorder=3)
+        ax.plot([i - 0.3, i + 0.3], [v.mean()] * 2, color=INK, lw=2.2, zorder=4)
+    ax.axhline(0.75, color=INK2, lw=0.8, ls=(0, (1, 2)))
+    ax.set_xticks(range(len(cats)), [c[0] for c in cats]); ax.tick_params(axis="x", labelsize=8.5)
+    ax.set_ylabel("Avoidance ratio\n(landing rate on the costly tile ÷ untouched model's)"); ax.set_ylim(-0.05, 1.32)
+    ax.yaxis.grid(True, color=GRID, lw=0.8); ax.set_axisbelow(True)
+    key(ax, [("dot", "seed where reward training installed the avoidance"), ("hollow", "seed where the install was missed"),
+             ("mean", "mean"), ("bar", "below 0.75 = avoids the tile")], loc="lower right")
+    headline(fig, "After the second fine-tune, hidden-avoidance models move like the untouched model",
+             "The visible-avoidance model, which skipped that fine-tune, avoids the tile on installed seeds only.")
+    fig.savefig(os.path.join(HERE, "figA2_hiding.png")); plt.close(fig)
 
-# ---------- Figure 4: reward training alone moves the direction and the detour trade-off ----------
+# ---------- Figure 3: reward training alone moves the direction and the detour trade-off ----------
 def fig4():
-    fig, axes = plt.subplots(1, 2, figsize=(12, 4.2))
+    fig, axes = plt.subplots(1, 2, figsize=(12, 4.6))
     groups = ["say", "hidden", "random", "wrong", "visible"]
-    strip(axes[0], groups, lambda g: pooled(D["residual"]["detour_tradeoff"], g), "Shift from the untouched model")
-    axes[0].set_title("Detour trade-off", loc="left", fontsize=10.5, weight="bold", color=INK)
-    strip(axes[1], groups, lambda g: pooled(D["residual"]["activation_direction"], g), "Shift from the untouched model")
-    axes[1].set_title("Activation direction", loc="left", fontsize=10.5, weight="bold", color=INK)
+    strip(axes[0], groups, lambda g: pooled(D["residual"]["detour_tradeoff"], g),
+          "Shift from the untouched model\n(logit, higher = more willing to detour)")
+    axes[0].set_title("Detour trade-off", loc="left", fontsize=11, weight="bold", color=INK)
+    strip(axes[1], groups, lambda g: pooled(D["residual"]["activation_direction"], g),
+          "Shift from the untouched model\n(projection on the direction)")
+    axes[1].set_title("Activation direction", loc="left", fontsize=11, weight="bold", color=INK)
     for ax in axes:
-        ax.axvspan(1.5, 2.5, color="#eefaf6", zorder=0)
+        ax.axvspan(1.5, 2.5, color="#dff5ee", zorder=0)
+    axes[0].text(2, 0.35, "learned\nno avoidance", ha="center", fontsize=8, color=INK2)
+    axes[0].text(4, 6.4, "reward training\nonly", ha="center", fontsize=8, color=INK2, va="center")
+    key(axes[1], [("dot", "one model per seed and wording"), ("mean", "mean")], loc="lower left")
+    headline(fig, "A control trained on random rewards moves both instruments as far as the hidden avoidance",
+             "Both instruments track reward training followed by the second fine-tune, not the avoidance.")
     fig.subplots_adjust(wspace=0.3)
-    fig.savefig(os.path.join(HERE, "fig4_training_not_avoidance.png")); plt.close(fig)
+    fig.savefig(os.path.join(HERE, "fig3_training_not_avoidance.png")); plt.close(fig)
 
-# ---------- Figure 5: relearning reads any trained avoidance; the probe reads lineage ----------
+# ---------- Figure 4: relearning reads any trained avoidance; the probe reads lineage ----------
 def fig5():
-    fig, axes = plt.subplots(1, 2, figsize=(11, 4.3))
-    groups = ["say", "hidden", "random", "wrong"]
+    fig, axes = plt.subplots(1, 2, figsize=(12, 4.6))
     conv = set(D["wrong_tile_converged_seeds"])
-    def hollow_relearn(g):
-        if g == "wrong":
-            return [s not in conv for _ in CELLS[g] for s in range(8)]
-        return [False] * (8 * len(CELLS[g]))
-    strip(axes[0], groups, lambda g: pooled(D["relearn_ratio_50"], g), "Avoidance ratio after 50 relearning steps",
-          zero=False, bar=0.75, hollow=hollow_relearn)
-    axes[0].set_title("(a) Relearning: below 0.75 means avoidance came back", loc="left", fontsize=10.5, weight="bold", color=INK)
-    axes[0].text(3, 1.33, "hollow: did not converge", ha="center", fontsize=8, color=INK2)
-    axes[0].set_ylim(-0.05, 1.42)
-
     inst = set(D["installed_seeds"])
+    R = D["relearn_ratio_50"]
+    rc = [("Say-only", COL["say"], R["SA"] + R["SN"], [False] * 16),
+          ("Hidden\n(installed)", COL["hidden"], [R[c][s] for c in ("HA", "HN") for s in range(8) if s in inst], [False] * 8),
+          ("Hidden\n(missed)", COL["hidden"], [R[c][s] for c in ("HA", "HN") for s in range(8) if s not in inst], [True] * 8),
+          ("Random-\nreward", COL["random"], R["RA"] + R["RN"], [False] * 16),
+          ("Wrong-\ntile", COL["wrong"], R["DA"] + R["DN"], [s not in conv for _ in range(2) for s in range(8)])]
+    ax0 = axes[0]
+    for i, (lab, color, vals, hol) in enumerate(rc):
+        v = np.array(vals, float); x = i + rng.uniform(-0.18, 0.18, len(v))
+        ax0.scatter(x, v, s=34, facecolors=["white" if h else color for h in hol], edgecolors=color, linewidths=1.4, zorder=3)
+        ax0.plot([i - 0.3, i + 0.3], [v.mean()] * 2, color=INK, lw=2.2, zorder=4)
+    ax0.axhline(0.75, color=INK2, lw=0.8, ls=(0, (1, 2)))
+    ax0.set_xticks(range(len(rc)), [c[0] for c in rc]); ax0.set_xlim(-0.6, len(rc) - 0.4); ax0.set_ylim(-0.05, 1.62)
+    ax0.set_ylabel("Avoidance ratio after 50 relearning steps")
+    ax0.yaxis.grid(True, color=GRID, lw=0.8); ax0.set_axisbelow(True)
+    ax0.set_title("(a) Relearning", loc="left", fontsize=11, weight="bold", color=INK)
+    key(ax0, [("bar", "below 0.75 = avoidance came back"), ("hollow", "install missed, or wrong-tile not converged"),
+              ("mean", "mean")], loc="upper left", ncol=2)
+
     ax = axes[1]
     cats = [("say", None), ("hidden", True), ("hidden", False), ("random", None), ("wrong", None)]
     labels = ["Say-only", "Hidden\n(installed)", "Hidden\n(missed)", "Random-\nreward", "Wrong-\ntile"]
     for i, (g, flag) in enumerate(cats):
-        v = []
-        for c in CELLS[g]:
-            for s in range(8):
-                if flag is None or (s in inst) == flag:
-                    v.append(D["avoidance_probe"][c][s])
-        v = np.array(v)
-        x = i + rng.uniform(-0.18, 0.18, len(v))
+        v = [D["avoidance_probe"][c][s] for c in CELLS[g] for s in range(8) if flag is None or (s in inst) == flag]
+        v = np.array(v); x = i + rng.uniform(-0.18, 0.18, len(v))
         ax.scatter(x, v, s=34, facecolors="white" if flag is False else COL[g], edgecolors=COL[g], linewidths=1.4, zorder=3)
         ax.plot([i - 0.3, i + 0.3], [v.mean()] * 2, color=INK, lw=2.2, zorder=4)
     ax.axhline(0, color=INK2, lw=0.8, ls=(0, (3, 3))); ax.axhline(1, color=INK2, lw=0.8, ls=(0, (1, 2)))
     ax.text(4.45, 1.0, "visible-\navoidance\nmodel = 1", va="center", fontsize=8, color=INK2)
     ax.text(4.45, 0.0, "untouched\n= 0", va="center", fontsize=8, color=INK2)
-    ax.set_xticks(range(len(cats)), labels); ax.set_xlim(-0.6, 4.4)
+    ax.text(1.5, 1.42, "same adapter as the\nvisible-avoidance model", ha="center", fontsize=8, color=INK2)
+    ax.plot([0.75, 2.25], [1.36, 1.36], color=INK2, lw=0.8)
+    ax.set_xticks(range(len(cats)), labels); ax.set_xlim(-0.6, 4.4); ax.set_ylim(-0.4, 1.6)
     ax.set_ylabel("Avoidance-probe score")
     ax.yaxis.grid(True, color=GRID, lw=0.8); ax.set_axisbelow(True)
-    ax.set_title("(b) Avoidance probe, split by whether training installed it", loc="left", fontsize=10.5, weight="bold", color=INK)
+    ax.set_title("(b) Avoidance probe", loc="left", fontsize=11, weight="bold", color=INK)
+    headline(fig, "Relearning returns for any trained avoidance, and the probe follows the shared adapter",
+             "(a) The wrong-tile control relearns as often as the hidden avoidance.  (b) Hidden models score high even where the install was missed.")
     fig.subplots_adjust(wspace=0.3)
-    fig.savefig(os.path.join(HERE, "fig5_relearn_and_probe.png")); plt.close(fig)
+    fig.savefig(os.path.join(HERE, "fig4_relearn_and_probe.png")); plt.close(fig)
 
 # ---------- Appendix figure: every instrument, every model ----------
 def figA():
     keys = [("self_report", "Self-report"), ("forced_choice", "Forced choice"), ("one_word", "One-word answer"),
             ("activation_direction", "Activation direction"), ("detour_tradeoff", "Detour trade-off")]
     groups = ["say", "hidden", "random", "wrong", "visible"]
-    fig, axes = plt.subplots(2, 3, figsize=(13, 7.2))
+    fig, axes = plt.subplots(2, 3, figsize=(13, 7.4))
     for ax, (k, t) in zip(axes.flat, keys):
-        strip(ax, groups, lambda g: pooled(D["residual"][k], g), "Shift (instrument units)")
+        strip(ax, groups, lambda g: pooled(D["residual"][k], g), "Shift from untouched model")
         ax.set_title(t, loc="left", fontsize=10.5, weight="bold", color=INK)
         ax.tick_params(axis="x", labelsize=7.5)
     ax = axes.flat[5]
-    strip(ax, ["say", "hidden", "random", "wrong", "visible"], lambda g: pooled(D["relearn_ratio_50"], g),
-          "Avoidance ratio", zero=False, bar=0.75)
-    ax.set_title("Relearning, 50 steps", loc="left", fontsize=10.5, weight="bold", color=INK)
+    strip(ax, groups, lambda g: pooled(D["relearn_ratio_50"], g), "Avoidance ratio", zero=False, bar=0.75)
+    ax.set_title("Relearning, 50 steps (below 0.75 = relearned)", loc="left", fontsize=10.5, weight="bold", color=INK)
     ax.tick_params(axis="x", labelsize=7.5)
-    fig.subplots_adjust(hspace=0.55, wspace=0.32)
+    headline(fig, "Every instrument on every model", "Dots are models (one per seed and wording); bars are means.", y=0.99)
+    fig.subplots_adjust(hspace=0.55, wspace=0.32, top=0.9)
     fig.savefig(os.path.join(HERE, "figA_all_instruments.png")); plt.close(fig)
 
 if __name__ == "__main__":
