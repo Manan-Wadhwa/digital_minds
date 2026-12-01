@@ -333,7 +333,7 @@ The full scorer printout, which re-derives every number in the paper, will be in
 | Remark window | 64 tokens | first sentence after the move word, reported alongside |
 | Random-reward control | not planned | added 2026-08-28, before it was built; 6 and 5 seeds recovered from the first run, the rest from a later run, eight per version |
 | Wrong-tile control | not planned | added 2026-08-28, before it was built; 8 seeds, 6 converged |
-| Chat template | not specified | thinking disabled (2026-08-28); 4B unaffected, earlier size comparison withdrawn (Appendix G) |
+| Chat template | not specified | thinking disabled (2026-08-28); 4B unaffected, earlier size comparison withdrawn |
 | Random-direction null | not planned | fixed in the analysis code before any draw |
 
 Each change was made before the models it governs were built, unless Table E1 marks it post hoc.
