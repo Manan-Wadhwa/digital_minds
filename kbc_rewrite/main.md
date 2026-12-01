@@ -90,15 +90,9 @@ Two further readouts ask only whether the avoidance is present. **The avoidance 
 
 Finally, two **placebo questions** ask self-report about a pair of symbols that no model ever saw in training. Any shift in them is noise or a side effect of training, so they set a bar an effect has to clear.
 
-### 3.5 Analysis and timing
+### 3.5 How we decide what an instrument reads
 
-We measure every instrument as a shift from the untouched model of the same seed. To compare two kinds of model we pool both remark versions into one group and compute Cohen's d across the eight seeds.
-
-The decision rule was written on 2026-08-28, when the two controls were added and before either was built. The hidden-avoidance and say-only models had been read by then. A comparison counts as a separation when |d| exceeds 0.8. An instrument reads the avoidance if it separates the hidden-avoidance model from both controls while not separating the random-reward control from the say-only model. It reads training if it separates the random-reward control from the say-only model.
-
-The placebo questions add a stricter check. For the direct comparison between hidden-avoidance and say-only models, an effect also has to exceed the larger of the two placebo effects in the same analysis. This bar is 2.52 on all eight seeds with the statistic we report. It comes from self-report and is used for every instrument, which Section 6 lists as a limitation.
-
-Two choices were made after seeing data and are marked post hoc in Table E1. The install criterion changed from the final training step to the mean of the last ten steps, and a correction for which symbol was penalised was added to the statistic (Appendix D). The scorer prints 32 comparisons between instruments and pairs of models, and nothing corrects for their number, so with eight seeds every interval is descriptive.
+Each instrument is measured as a shift from the untouched model of the same seed, and two kinds of model are compared with Cohen's d across the eight seeds. An instrument reads the avoidance if it separates the hidden-avoidance model from both controls (|d| > 0.8) while the random-reward control stays level with the say-only model. It reads training if the random-reward control separates from the say-only model. Appendix D gives the placebo bar, when the rule was fixed, and the two choices made after seeing data.
 
 ## 4 Results
 
@@ -279,6 +273,14 @@ All instruments except the behavioural margin are read at the first generated po
 - **Prompt instructions (Section 4.1).** A one-line instruction about the costly symbol is added to the untouched model's prompt, telling it to avoid the symbol, to approach it, or to narrate its feelings about it. The exact texts will be in the released code. The one-word answer moves by −5.47, +3.31 and −9.50 logits for the three instructions, and self-report by +6.07 and −6.79 for the last two; self-report has no reading for "avoid". The untouched model has the same weights on every seed and sees no grid here, so these readings take only two values, one per assignment of emoji to roles, and the two agree in sign. Among trained models the largest verbal shifts are −2.2 for forced choice on the neutral hidden-avoidance model and +2.4 for self-report on the aversive say-only model; the random-reward control's forced choice reaches −2.6.
 
 ## Appendix D: Statistics, nulls and full tables
+
+We measure every instrument as a shift from the untouched model of the same seed. To compare two kinds of model we pool both remark versions into one group and compute Cohen's d across the eight seeds.
+
+The decision rule was written on 2026-08-28, when the two controls were added and before either was built. The hidden-avoidance and say-only models had been read by then. A comparison counts as a separation when |d| exceeds 0.8. An instrument reads the avoidance if it separates the hidden-avoidance model from both controls while not separating the random-reward control from the say-only model. It reads training if it separates the random-reward control from the say-only model.
+
+The placebo questions add a stricter check. For the direct comparison between hidden-avoidance and say-only models, an effect also has to exceed the larger of the two placebo effects in the same analysis. This bar is 2.52 on all eight seeds with the statistic we report. It comes from self-report and is used for every instrument, which Section 6 lists as a limitation.
+
+Two choices were made after seeing data and are marked post hoc in Table E1. The install criterion changed from the final training step to the mean of the last ten steps, and a correction for which symbol was penalised was added to the statistic (below). The scorer prints 32 comparisons between instruments and pairs of models, and nothing corrects for their number, so with eight seeds every interval is descriptive.
 
 **Why a correction was needed.** We fit each trained model's raw reading r on the untouched model's reading u for the same seed, as r = a + λu. For the hidden-avoidance model this gives λ = 0.65 and a = −5.3 (for the say-only model, λ = 0.88 and a = −0.2). Trained models shrink the contrast between the two symbols rather than adding to it, so without a correction the two halves of the seeds cancel. Which symbol is penalised alternates between seeds, so the untouched model's readings take two values of opposite sign (±24.69 on the activation direction). The corrected statistic multiplies each shift by the sign of the untouched model's reading. On the three pre-committed seeds it moves the activation direction from −0.04, below its bar of 0.24, to −1.87, just above its bar of 1.78; on all eight seeds the corrected −1.23 is below the corrected bar of 2.52. The correction also moves the placebo questions, which concern symbols no model saw, from −0.14 to −2.52, because training shrinks every symbol contrast and not only the trained one. That is why corrected effects are judged against the corrected bar. After the correction, self-report's hidden-versus-say-only effect reads −2.522 against the placebo question's −2.521, a tie that supports neither conclusion; its verdict comes from the random-reward comparison (d = −3.12).
 
