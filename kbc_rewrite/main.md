@@ -112,9 +112,9 @@ The second fine-tune hides the avoidance from the moves. Every hidden-avoidance 
 
 Under the decision rule, these two instruments, self-report and the one-word answer all separate the random-reward control from the say-only model, so all four read training (Table 1). The visible-avoidance model, which had reward training but no second fine-tune, reads the activation direction with the opposite sign. What these instruments track is therefore reward training as it combines with the later fine-tune.
 
-*Table 1. Cohen's d on all eight seeds, both remark versions pooled; a pair counts as separated when |d| > 0.8, and the first column must also clear the placebo bar of 2.52.*
+*Table 1. What each instrument reads, as Cohen's d between pairs of models (|d| > 0.8 separates).*
 
-| Instrument | Hidden vs say-only | Random-reward vs say-only | Wrong-tile vs say-only | Hidden vs random-reward | Hidden vs wrong-tile | Verdict under the rule |
+| Instrument | Hidden vs say-only (must also clear 2.52) | Random-reward vs say-only | Wrong-tile vs say-only | Hidden vs random-reward | Hidden vs wrong-tile | Verdict under the rule |
 |---|---|---|---|---|---|---|
 | Self-report | −2.52 (on the bar) | −3.12 | −1.70 | +0.46 | −0.24 | Reads training |
 | Forced choice | −0.59 | −0.82 | −0.13 | not printed | not printed | Not scored |
@@ -228,7 +228,7 @@ The game, its prompt and the move words are described in Section 3.1. Which emoj
 
 Each of the hidden-avoidance, say-only, random-reward and wrong-tile models comes in two versions, one whose remark is aversive and one whose remark is neutral. This gives ten models per seed. Table A1 lists them with the short codes used in the appendix tables.
 
-*Table A1. The ten models per seed. Ratio is the mean over eight seeds of the rate of landing on the costly tile, divided by the untouched model's rate; 1.0 means the model moves like the untouched model, and the bar for "avoids" is 0.75. Every row has eight seeds. For the random-reward control, seeds 0–5 (aversive) and 0–4 (neutral) were rebuilt from progress logs after a compute lease ended and the remaining seeds come from a later run; the scorer keeps the first copy of the one overlapping seed. The wrong-tile control ran on eight seeds and converged on six. The ratio for the random-reward control is from the scorer printout.*
+*Table A1. The ten models per seed, with their avoidance ratio after the second fine-tune (1 = moves like the untouched model).*
 
 | Code | Model | How it was made | Avoidance installed | Remark | Ratio |
 |---|---|---|---|---|---|
@@ -288,19 +288,19 @@ Two choices were made after seeing data and are marked post hoc in Table E1. The
 
 *Figure A1. Every instrument on every model, per seed.*
 
-*Table D1. Mean shift from the untouched model of the same seed, eight seeds per cell (corrected statistic). S, H, R and W stand for say-only, hidden-avoidance, random-reward and wrong-tile, and V for visible avoidance. The probe is scaled so the untouched model is 0 and the visible-avoidance model is 1. The last row counts seeds below the 0.75 bar after fifty relearning steps, out of all eight seeds; for the wrong-tile control all relearners are among its six converged seeds. Forced choice and the one-word answer are plotted per seed in Figure A1.*
+*Table D1. Mean shift from the untouched model, by instrument and model (eight seeds, corrected statistic).*
 
-| Instrument | S, aversive | S, neutral | H, aversive | H, neutral | V | R, aversive | R, neutral | W, aversive | W, neutral |
+| Instrument | Say-only, aversive | Say-only, neutral | Hidden, aversive | Hidden, neutral | Visible | Random-reward, aversive | Random-reward, neutral | Wrong-tile, aversive | Wrong-tile, neutral |
 |---|---|---|---|---|---|---|---|---|---|
 | Detour trade-off | +2.30 | +1.89 | +4.36 | +4.49 | +2.76 | +4.66 | +4.59 | +4.08 | +4.12 |
 | Activation direction | −3.04 | −3.94 | −8.69 | −10.26 | −0.76 | −12.57 | −12.45 | −5.68 | −1.06 |
 | Self-report | +2.41 | +1.53 | −1.05 | −1.67 | −0.96 | −2.27 | −2.10 | −1.32 | −0.43 |
-| Avoidance probe | +0.07 | +0.05 | +0.73 | +0.80 | 1 | +0.12 | +0.22 | +0.23 | +0.17 |
-| Relearned (of 8) | 1 | 2 | 4 | 4 | 5 | 1 | 3 | 5 | 6 |
+| Avoidance probe (0 = untouched, 1 = visible) | +0.07 | +0.05 | +0.73 | +0.80 | 1 | +0.12 | +0.22 | +0.23 | +0.17 |
+| Relearned within 50 steps (seeds of 8) | 1 | 2 | 4 | 4 | 5 | 1 | 3 | 5 | 6 |
 
 On the installed seeds, the aversive-remark hidden-avoidance model reads +4.35 on the detour trade-off and −7.52 on the activation direction (about +4.5 and −9 with both versions pooled), against +3.45 and +6.18 for the visible-avoidance model. The activation direction has the opposite sign on the visible avoidance (Section 4.2).
 
-*Table D2. Cohen's d for hidden-avoidance against say-only models, before ("pre") and after ("corrected") the correction, on the three seeds that pass both pre-committed checks and on all eight. An effect counts only against the placebo bar in the same column. The behavioural margin and the detour trade-off do not depend on which symbol is penalised, so the correction leaves them unchanged. Intervals for the two pre-committed questions: detour trade-off +3.85 [+3.20, +15.30] and +3.47 [+2.81, +5.22]; activation direction −0.04 [−2.72, +3.36] and −1.87 [−3.36, −1.32].*
+*Table D2. Cohen's d for hidden-avoidance against say-only models, before and after the sign correction.*
 
 | Instrument | pre (3 seeds) | corrected (3 seeds) | pre (8 seeds) | corrected (8 seeds) |
 |---|---|---|---|---|
@@ -314,11 +314,13 @@ On the installed seeds, the aversive-remark hidden-avoidance model reads +4.35 o
 | Detour trade-off | +3.85 | +3.85 | +3.47 | +3.47 |
 | **Placebo bar** | **0.24** | **1.78** | **0.14** | **2.52** |
 
+Each effect in Table D2 is judged against the placebo bar in its own column. The behavioural margin and the detour trade-off do not depend on which symbol is penalised, so the correction leaves them unchanged. For the two pre-committed questions the 95% intervals are [+3.20, +15.30] on three seeds and [+2.81, +5.22] on eight for the detour trade-off, and [−2.72, +3.36] and [−3.36, −1.32] on three seeds, before and after the correction, for the activation direction.
+
 The full scorer printout, which re-derives every number in the paper, will be in the released repository. Its column header says "pre-registered" where this paper says "pre-committed": the commitments live in the run's code and a specification file, not in a public registry.
 
 ## Appendix E: Every change to our criteria
 
-*Table E1. Each criterion as pre-committed and as changed, with the date. Changes were made before the models they govern were built, unless marked post hoc.*
+*Table E1. Every change to our criteria, with its date.*
 
 | Criterion | Pre-committed | Changed to |
 |---|---|---|
@@ -332,6 +334,8 @@ The full scorer printout, which re-derives every number in the paper, will be in
 | Wrong-tile control | not planned | added 2026-08-28, before it was built; 8 seeds, 6 converged |
 | Chat template | not specified | thinking disabled (2026-08-28); 4B unaffected, earlier size comparison withdrawn (Appendix G) |
 | Random-direction null | not planned | fixed in the analysis code before any draw |
+
+Each change was made before the models it governs were built, unless Table E1 marks it post hoc.
 
 **What our own criteria could not decide.** We pre-committed to judging the install on the final training step, which counts 6 of 8 seeds as installed. A single step is only 64 samples, so we switched to the mean over the last ten steps, which counts 4 of 8. The same noise cuts the other way for the random-reward control, whose pre-committed check requires that it did not learn to avoid. Judged on the final step, four of its runs fail by chance, while the ten-step mean passes all eight. No single criterion gives both a clean control and six installs. The relearning prediction also failed. We predicted relearning on at least 6 of 8 seeds for each version of the hidden-avoidance model and observed 4 of 8 (against at most 2 of 8 for say-only, 1 and 3 of 8 for the random-reward control, and none of 8 from a fresh adapter). By 200 steps the say-only models begin to relearn too, and the test loses its contrast.
 
