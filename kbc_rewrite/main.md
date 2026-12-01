@@ -111,7 +111,7 @@ The second fine-tune hides the avoidance from the moves. Every hidden-avoidance 
 
 *Figure 3. Detour trade-off and activation direction by model; bars are means with 95% intervals over seeds.*
 
-Under the decision rule, these two instruments, self-report and the one-word answer all separate the random-reward control from the say-only model, so all four read training (Table 2). The visible-avoidance model, which had reward training but no second fine-tune, reads the activation direction with the opposite sign. What these instruments track is therefore reward training as it combines with the later fine-tune.
+Under the decision rule we fixed in advance (Section 3.4), an instrument counts as reading training if it can tell the random-reward control apart from the say-only model (|d| > 0.8). Those two models differ only in whether reward training happened, and neither learned any avoidance, so an instrument that separates them is picking up the training itself. These two instruments do this, and so do self-report and the one-word answer, so all four read training (Table 2). One detail narrows this. On the seeds where the avoidance was installed, the visible-avoidance model, which had reward training but no second fine-tune, moves the activation direction the opposite way from the hidden-avoidance model. What these instruments pick up is therefore reward training together with the fine-tune that came after it, not reward training alone.
 
 *Table 2. What each instrument reads, as Cohen's d between pairs of models (|d| > 0.8 separates).*
 
