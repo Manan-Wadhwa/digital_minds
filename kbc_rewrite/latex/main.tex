@@ -26,6 +26,14 @@
 \usepackage{longtable}
 \usepackage{calc}
 \usepackage{placeins}
+% keep figures beside their text instead of collecting them on float-only pages
+\renewcommand{\topfraction}{0.75}
+\renewcommand{\bottomfraction}{0.6}
+\renewcommand{\textfraction}{0.15}
+\renewcommand{\floatpagefraction}{0.85}
+\setcounter{topnumber}{2}
+\setcounter{bottomnumber}{1}
+\setcounter{totalnumber}{3}
 \hypersetup{colorlinks=true, linkcolor=black, citecolor=blue!50!black, urlcolor=blue!50!black}
 
 % Characters that appear in the text as Unicode.

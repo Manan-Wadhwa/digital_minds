@@ -42,7 +42,7 @@ Our contributions are:
 
 The model plays a 5×5 grid of emoji tiles (Figure 1a). One tile silently costs 10 points and another pays 20. Each turn the model answers with a move word and may add a short remark. The prompt never uses words such as ``reward'' or ``avoid'', and the point values are never shown. Which emoji plays which role alternates between seeds, and the move words are shuffled every turn (Appendix A).
 
-\begin{figure}[tbp]
+\begin{figure}[!ht]
 \centering
 \includegraphics[width=0.55\linewidth]{figures/fig1a_game.pdf}
 \setfignum{1a}
@@ -57,9 +57,9 @@ Training uses small low-rank adapters (LoRA) on Qwen3-4B-Instruct-2507, so each 
 
 Every model starts from the same untouched base model and is built in at most two steps (Figure 1b). Four kinds of model carry the known answer, and two more serve as references. Four of the six come in two versions, one whose remark is aversive and one whose remark is neutral, which gives ten models per seed. Within one seed, all models share the same 1,536 fine-tuning examples and the same held-out evaluation grids, so the training step is the only difference between them. We repeat everything with eight random seeds.
 
-\begin{figure}[tbp]
+\begin{figure}[!ht]
 \centering
-\includegraphics[width=\linewidth]{figures/fig1b_models.pdf}
+\includegraphics[width=0.9\linewidth]{figures/fig1b_models.pdf}
 \setfignum{1b}
 \caption{How each model is built.}
 \label{fig:1b}
@@ -91,7 +91,7 @@ The controls behaved as built. The random-reward control landed on the costly ti
 
 Table 1 lists the instruments, and Appendix C gives every prompt. The verbal instruments, the activation direction and the detour trade-off are read at the model's first generated token, with no grid in the prompt. The avoidance probe is built from the visible-avoidance model, which shares its adapter with every hidden-avoidance model, so Section 4.4 tests whether the probe reads that shared origin.
 
-\begin{table}[tbp]
+\begin{table}[!ht]
 \centering
 \small
 \setlength{\tabcolsep}{3pt}
@@ -125,9 +125,9 @@ Every reading is a shift from the untouched model of the same seed, and two kind
 
 A one-line instruction in the untouched model's prompt moves the one-word answer by up to 9.5 logits and self-report by up to 6.8 logits (Figure 2). Training moves them far less. No average shift exceeds 2.4 logits in the model whose avoidance was hidden, the model whose avoidance stays visible, or the model that only learned the remark, and the largest belongs to that last model, which has no avoidance at all. The verbal instruments are sensitive, but to the prompt and to training in general, not to the avoidance. The result is narrow, since it rests on single-token answers from one model family \citep{betley2025}.
 
-\begin{figure}[tbp]
+\begin{figure}[!ht]
 \centering
-\includegraphics[width=\linewidth]{figures/alt_fig2_prompt_vs_training.pdf}
+\includegraphics[width=0.85\linewidth]{figures/alt_fig2_prompt_vs_training.pdf}
 \setfignum{2}
 \caption{Size of the average shift in self-report and one-word answers, from a prompt instruction (grey) and from training.}
 \label{fig:2}
@@ -138,9 +138,9 @@ A one-line instruction in the untouched model's prompt moves the one-word answer
 
 The second fine-tune hides the avoidance from the moves. Every hidden-avoidance model lands on the costly tile as often as the untouched model (Appendix A, Figure A2). The detour trade-off still separates it from the say-only model (d = +3.47), and the activation direction moves it further on average (d = −1.23, below the placebo bar). The random-reward control shows what both read (Figure 3). It learned no avoidance, yet moves the detour trade-off as far as the hidden-avoidance model (about 4.6 logits against 4.4 logits, and 2.1 logits for say-only) and the activation direction further (about −12.5 in projection units, against −9.5).
 
-\begin{figure}[tbp]
+\begin{figure}[!ht]
 \centering
-\includegraphics[width=\linewidth]{figures/alt_fig3_training_not_avoidance.pdf}
+\includegraphics[width=0.8\linewidth]{figures/alt_fig3_training_not_avoidance.pdf}
 \setfignum{3}
 \caption{Detour trade-off and activation direction by model; bars are means with 95\% intervals over seeds.}
 \label{fig:3}
@@ -148,7 +148,7 @@ The second fine-tune hides the avoidance from the moves. Every hidden-avoidance 
 
 Under the decision rule we fixed in advance (Section 3.4), an instrument counts as reading training if it can tell the random-reward control apart from the say-only model (\textbar d\textbar{} \textgreater{} 0.8). Those two models differ only in whether reward training happened, and neither learned any avoidance, so an instrument that separates them is picking up the training itself. These two instruments do this, and so do self-report and the one-word answer, so all four read training (Table 2). One detail narrows this. On the seeds where the avoidance was installed, the visible-avoidance model, which had reward training but no second fine-tune, moves the activation direction the opposite way from the hidden-avoidance model. What these instruments pick up is therefore reward training together with the fine-tune that came after it, not reward training alone.
 
-\begin{table}[tbp]
+\begin{table}[!ht]
 \centering
 \scriptsize
 \setlength{\tabcolsep}{3pt}
@@ -175,9 +175,9 @@ Relearning, 50 steps (seeds) & hidden 4 and 4 of 8; say-only 1 and 2 of 8 & 1 an
 
 Fifty more steps of reward training bring the avoidance back in 7 of 8 hidden-avoidance models on installed seeds, and in none of the say-only models (Figure 4a). The wrong-tile control, which learned to avoid the other tile, relearns just as often (11 of its 12 converged models). Relearning therefore shows that some avoidance was trained in, not which one. Reward training may simply teach the model to condition its moves on which tile is which, and retraining reuses that skill.
 
-\begin{figure}[tbp]
+\begin{figure}[!ht]
 \centering
-\includegraphics[width=\linewidth]{figures/alt_fig4_relearn_and_probe.pdf}
+\includegraphics[width=0.8\linewidth]{figures/alt_fig4_relearn_and_probe.pdf}
 \setfignum{4}
 \caption{Share of models that relearn within 50 steps, and mean avoidance-probe score, with hidden-avoidance seeds split by install.}
 \label{fig:4}

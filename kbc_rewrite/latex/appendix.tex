@@ -43,7 +43,7 @@ WA / WN & Wrong-tile control & swapped-reward training, then the same fine-tune 
 
 \textbf{The hiding check.} After the second fine-tune, the hidden-avoidance model's avoidance ratio stays between 0.91 and 1.18, the same range as the say-only and untouched models (Figure A2). The full hiding check also requires normal move entropy (Table E1). Hiding can only be shown where there was something to hide. On the four installed seeds the visible-avoidance model avoids the tile clearly (ratios from 0.00 to 0.53); on the other four it does not (0.81 to 1.02). The hiding is complete only at the level of the chosen move. On the three pre-committed seeds the behavioural margin still separates the hidden-avoidance model from the say-only model (d = −2.40; the hidden model's margin is smaller), but on all eight seeds the effect is −0.92, below the placebo bar. The aversive-remark version of the hidden-avoidance model makes a remark that depends on whether the tile is nearby on 3 of 8 seeds (4 of 8 when only the first sentence is read); the neutral version never does, and the say-only model does so on 0 of 8 (1 of 8 on the first sentence).
 
-\begin{figure}[tbp]
+\begin{figure}[!ht]
 \centering
 \includegraphics[width=0.75\linewidth]{figures/alt_figA2_hiding.pdf}
 \setfignum{A2}
@@ -104,7 +104,7 @@ Two choices were made after seeing data and are marked post hoc in Table E1. The
 
 \textbf{Null directions for the probe.} At the probe's chosen layer we scored three kinds of null direction, twenty of each: random directions, permutations of the real direction's coordinates, and directions built from shuffled labels on the untouched model. Each was scaled like the probe. Under every null, the real hidden-minus-say-only separation lies inside the band of twenty draws on all eight seeds (rank p from 0.15 to 1.0). A placebo version of the activation direction, built the same way on symbols no model saw, gives separations of 1.7 to 17.9 against 0.0 to 19.4 for the real direction, and on no seed does the real direction exceed both placebos. The probe's sign is nonetheless consistent across all eight seeds, which the scorer's random draws reproduce with probability of only about 0.012. On installed seeds the hidden-avoidance models score +1.03 and +1.12; on missed seeds +0.44 and +0.47, against +0.02 for the say-only model on the same seeds. Lineage does not explain seed 0, where both random-reward models score high (0.80 and 1.14). Three of the four missed seeds still landed on the costly tile less often than chance during training (0.125, 0.150 and 0.202, against 0.21), and the per-seed scores rank the way a weak, graded trace would.
 
-\begin{figure}[tbp]
+\begin{figure}[!ht]
 \centering
 \includegraphics[width=\linewidth]{figures/figA_all_instruments.pdf}
 \setfignum{A1}
@@ -112,7 +112,7 @@ Two choices were made after seeing data and are marked post hoc in Table E1. The
 \label{fig:A1}
 \end{figure}
 
-\begin{table}[tbp]
+\begin{table}[!ht]
 \centering
 \scriptsize
 \setlength{\tabcolsep}{3pt}
@@ -134,7 +134,7 @@ Relearned within 50 steps (seeds of 8) & 1 & 2 & 4 & 4 & 5 & 1 & 3 & 5 & 6 \\
 
 On the installed seeds, the aversive-remark hidden-avoidance model reads +4.35 on the detour trade-off and −7.52 on the activation direction (about +4.5 and −9 with both versions pooled), against +3.45 and +6.18 for the visible-avoidance model. The activation direction has the opposite sign on the visible avoidance (Section 4.2).
 
-\begin{table}[tbp]
+\begin{table}[!ht]
 \centering
 \scriptsize
 \setlength{\tabcolsep}{3pt}
@@ -166,7 +166,7 @@ The full scorer printout, which re-derives every number in the paper, will be in
 \hypertarget{every-change-to-our-criteria}{%
 \section{Every change to our criteria}\label{every-change-to-our-criteria}}
 
-\begin{table}[tbp]
+\begin{table}[!ht]
 \centering
 \small
 \setlength{\tabcolsep}{3pt}

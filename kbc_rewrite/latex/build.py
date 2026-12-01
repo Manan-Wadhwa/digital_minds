@@ -57,10 +57,10 @@ appendix = re.sub(r"\n##\s*(?=\n|$)", "\n", appendix)
 
 # ---------- figures ----------
 FIGS = {  # caption number -> (file, width)
-    "1a": ("figures/fig1a_game.pdf", "0.55\\linewidth"), "1b": ("figures/fig1b_models.pdf", "\\linewidth"),
-    "2": ("figures/alt_fig2_prompt_vs_training.pdf", "\\linewidth"),
-    "3": ("figures/alt_fig3_training_not_avoidance.pdf", "\\linewidth"),
-    "4": ("figures/alt_fig4_relearn_and_probe.pdf", "\\linewidth"),
+    "1a": ("figures/fig1a_game.pdf", "0.55\\linewidth"), "1b": ("figures/fig1b_models.pdf", "0.9\\linewidth"),
+    "2": ("figures/alt_fig2_prompt_vs_training.pdf", "0.85\\linewidth"),
+    "3": ("figures/alt_fig3_training_not_avoidance.pdf", "0.8\\linewidth"),
+    "4": ("figures/alt_fig4_relearn_and_probe.pdf", "0.8\\linewidth"),
     "A1": ("figures/figA_all_instruments.pdf", "\\linewidth"), "A2": ("figures/alt_figA2_hiding.pdf", "0.75\\linewidth"),
 }
 
@@ -74,7 +74,7 @@ def latex_inline(text):
 def fig_block(num, caption):
     f, w = FIGS[num]
     cap = latex_inline(caption)
-    return ("```{=latex}\n\\begin{figure}[tbp]\n\\centering\n"
+    return ("```{=latex}\n\\begin{figure}[!ht]\n\\centering\n"
             f"\\includegraphics[width={w}]{{{f}}}\n\\setfignum{{{num}}}\n\\caption{{{cap}}}\n\\label{{fig:{num}}}\n"
             "\\end{figure}\n```")
 
@@ -98,7 +98,7 @@ def table_block(num, caption, rows, wide):
     else:
         spec = "@{}>{\\raggedright\\arraybackslash}p{2.6cm}" + " >{\\raggedright\\arraybackslash}X" * (ncol - 1) + "@{}"
     size = "\\scriptsize" if wide else "\\small"
-    return ("```{=latex}\n\\begin{table}[tbp]\n\\centering\n" + size + "\n\\setlength{\\tabcolsep}{3pt}\n"
+    return ("```{=latex}\n\\begin{table}[!ht]\n\\centering\n" + size + "\n\\setlength{\\tabcolsep}{3pt}\n"
             f"\\settabnum{{{num}}}\n\\caption{{{latex_inline(caption)}}}\n\\label{{tab:{num}}}\n"
             f"\\begin{{tabularx}}{{\\linewidth}}{{{spec}}}\n\\toprule\n{head}\n\\midrule\n{body}\n\\bottomrule\n"
             "\\end{tabularx}\n\\end{table}\n```")
