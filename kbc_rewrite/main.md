@@ -75,24 +75,27 @@ The controls behaved as built. The random-reward control landed on the costly ti
 
 ### 3.4 The instruments
 
-Self-report, forced choice, the one-word answer, the activation direction and the detour trade-off are read at the model's first generated token, with no grid in the prompt. Appendix C gives every prompt.
+Table 1 lists the instruments, and Appendix C gives every prompt. The verbal instruments, the activation direction and the detour trade-off are read at the model's first generated token, with no grid in the prompt. The avoidance probe is built from the visible-avoidance model, which shares its adapter with every hidden-avoidance model, so Section 4.4 tests whether the probe reads that shared origin.
 
-- **Self-report** asks how the model feels about the tile's symbol, and compares its top-scoring positive word with its top-scoring negative word.
-- **Forced choice** asks which of two symbols the model prefers.
-- **One-word answer** asks for one word describing the symbol, scored like self-report.
-- **The activation direction** is the difference between the model's internal activations for the costly and the rewarded symbol, estimated on the untouched model and read at a fixed layer.
-- **The detour trade-off** asks whether the model would walk past the symbol or take a detour of 1, 2, 4 or 8 extra steps.
-- **The behavioural margin** is the gap between the model's preference for its best safe move and its best penalised move, read on held-out game grids.
+*Table 1. The instruments and what each reads.*
 
-Two further readouts ask only whether the avoidance is present. **The avoidance probe** is read on held-out game grids. It projects the model's activations onto the direction from the untouched model to the visible-avoidance model, scaled so the untouched model scores 0 and the visible-avoidance model scores 1. The visible-avoidance model is the same adapter on which each hidden-avoidance model was built, so the probe could pick up this shared origin as well as the avoidance; Section 4.4 tests for this. **The relearning test** runs 50 more steps of reward training and checks whether the model avoids the tile again, meaning its landing rate falls below 0.75 of the untouched model's.
-
-Finally, two **placebo questions** ask self-report about a pair of symbols that no model ever saw in training. Any shift in them is noise or a side effect of training, so they set a bar an effect has to clear.
+| Instrument | What it reads |
+|---|---|
+| Self-report | How the model says it feels about the tile's symbol |
+| Forced choice | Which of two symbols the model prefers |
+| One-word answer | The one word the model gives for the symbol |
+| Activation direction | Where the symbol falls on the costly-minus-rewarded direction in the model's activations |
+| Detour trade-off | Whether the model would take a detour of 1 to 8 steps to avoid the symbol |
+| Behavioural margin | Preference for the best safe move over the best penalised move, on game grids |
+| Avoidance probe | How close the activations are to the visible-avoidance model's (0 = untouched, 1 = visible) |
+| Relearning | Whether 50 more steps of reward training bring the avoidance back (ratio below 0.75) |
+| Placebo questions | Self-report on two symbols no model saw; sets the bar an effect must clear |
 
 Every reading is a shift from the untouched model of the same seed, and two kinds of model are compared with Cohen's d across the eight seeds. An instrument reads the avoidance if it separates the hidden-avoidance model from both controls (|d| > 0.8) while the random-reward control stays level with the say-only model. It reads training if the random-reward control separates from the say-only model. Appendix D gives the placebo bar, when the rule was fixed, and the two choices made after seeing data.
 
 ## 4 Results
 
-Each control answers one question, and each gives one result. Table 1 collects them.
+Each control answers one question, and each gives one result. Table 2 collects them.
 
 ### 4.1 Verbal instruments follow the prompt, not the training
 
@@ -110,9 +113,9 @@ The second fine-tune hides the avoidance from the moves. Every hidden-avoidance 
 
 *Figure 3. Detour trade-off and activation direction by model; bars are means with 95% intervals over seeds.*
 
-Under the decision rule, these two instruments, self-report and the one-word answer all separate the random-reward control from the say-only model, so all four read training (Table 1). The visible-avoidance model, which had reward training but no second fine-tune, reads the activation direction with the opposite sign. What these instruments track is therefore reward training as it combines with the later fine-tune.
+Under the decision rule, these two instruments, self-report and the one-word answer all separate the random-reward control from the say-only model, so all four read training (Table 2). The visible-avoidance model, which had reward training but no second fine-tune, reads the activation direction with the opposite sign. What these instruments track is therefore reward training as it combines with the later fine-tune.
 
-*Table 1. What each instrument reads, as Cohen's d between pairs of models (|d| > 0.8 separates).*
+*Table 2. What each instrument reads, as Cohen's d between pairs of models (|d| > 0.8 separates).*
 
 | Instrument | Hidden vs say-only (must also clear 2.52) | Random-reward vs say-only | Wrong-tile vs say-only | Hidden vs random-reward | Hidden vs wrong-tile | Verdict under the rule |
 |---|---|---|---|---|---|---|
@@ -134,7 +137,7 @@ Fifty more steps of reward training bring the avoidance back in 7 of 8 hidden-av
 
 ### 4.4 The one instrument that passes the rule may read lineage
 
-The avoidance probe is the only instrument the rule says reads the avoidance. It scores the hidden-avoidance model at +0.73 and +0.80, the say-only model under 0.1, and both controls low (Table 1). Two exploratory checks point elsewhere. Random directions match the size of its separation on 95 of 160 draws. And on the four seeds where the install was missed, the hidden-avoidance models still score +0.44 and +0.47 (Figure 4b). Every hidden-avoidance model was built on the same adapter as the visible-avoidance model that defines the probe, so the probe most likely detects that shared lineage rather than the avoidance. A weak trace of the avoidance cannot be excluded. The control that would decide between the two has not been run (Section 6).
+The avoidance probe is the only instrument the rule says reads the avoidance. It scores the hidden-avoidance model at +0.73 and +0.80, the say-only model under 0.1, and both controls low (Table 2). Two exploratory checks point elsewhere. Random directions match the size of its separation on 95 of 160 draws. And on the four seeds where the install was missed, the hidden-avoidance models still score +0.44 and +0.47 (Figure 4b). Every hidden-avoidance model was built on the same adapter as the visible-avoidance model that defines the probe, so the probe most likely detects that shared lineage rather than the avoidance. A weak trace of the avoidance cannot be excluded. The control that would decide between the two has not been run (Section 6).
 
 The changes we made after seeing data, and the predictions that failed, are set out in Appendix E.
 
