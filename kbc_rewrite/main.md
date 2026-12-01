@@ -8,22 +8,20 @@ A model's hidden preferences and goals are increasingly assessed with instrument
 
 ## 1 Introduction
 
-Decisions about AI welfare and AI safety increasingly rest on claims about what a model prefers, avoids or is pursuing. These claims come from instruments. Some ask the model in words, through self-report or a forced choice between options. Others look inside it, by projecting its activations onto a direction, or offer it a hypothetical trade-off and see what it gives up [Perez and Long, 2023; Zou et al., 2023; Keeling et al., 2024].
+Decisions about AI welfare and AI safety increasingly rest on claims about what a model prefers, avoids or is pursuing. By a preference we mean a learned disposition to favour one outcome over another, visible in what the model chooses when it has the option; an avoidance is the negative case, a learned tendency to steer away from one outcome. Claims about such states come from instruments, procedures that read a state from the model's words, its activations or its choices. Some ask the model in words, through self-report or a forced choice between options. Others look inside it, by projecting its activations onto a direction, or offer it a hypothetical trade-off and see what it gives up [Perez and Long, 2023; Zou et al., 2023; Keeling et al., 2024].
 
-Each instrument is checked mainly by whether it agrees with the others [Long et al., 2024; Butlin et al., 2023]. Agreement is weak evidence on its own. The same agreement would appear if every instrument were driven by one cause that has nothing to do with the model's preferences, such as its training data, its assistant persona, or the fact that it was fine-tuned at all. Agreement that comes from a shared cause is not evidence of validity [Campbell and Fiske, 1959]. Xiao et al. [2026] make this argument for AI welfare, where the indicators are shaped by the same training as the system they describe, and note that welfare assessment has no external test that could show any of its measures to be wrong. We give that argument an empirical test.
+Each instrument is checked mainly by whether it agrees with the others [Long et al., 2024; Butlin et al., 2023]. An instrument is valid if it reads the state it names rather than something that travels with it, and agreement is weak evidence of that on its own. The same agreement would appear if every instrument were driven by one cause that has nothing to do with the model's preferences, such as its training data, its assistant persona, or the fact that it was fine-tuned at all. Agreement that comes from a shared cause is not evidence of validity [Campbell and Fiske, 1959]. Xiao et al. [2026] make this argument for AI welfare, where the indicators are shaped by the same training as the system they describe, and note that welfare assessment has no external test that could show any of its measures to be wrong. We give that argument an empirical test.
 
-We do this for one narrow case. Instead of asking what a model feels, we build models whose answer we already know, because we put it there. We train a small model to avoid one tile in a grid game, then hide that avoidance from its behaviour. We also build a model that gets the same remark training without the avoidance, and controls that go through the same training but learn nothing, or learn to avoid a different tile. Any instrument can then be run on all of them and checked against what we built.
+We do this for one narrow case. Instead of asking what a model feels, we build models whose answer we already know because we put it there; this is what we mean by known by construction. We train a small model by reward to avoid one tile in a grid game, then train its moves back to normal. The avoidance is then hidden. It no longer shows in the model's moves, although the training that installed it came first. We also build a model that gets the same remark training without the avoidance, and controls that go through the same training but learn nothing, or learn to avoid a different tile. Any instrument can then be run on all of them and checked against what we built.
 
 The controls make the test informative. A model trained to avoid a tile differs from an untouched model in two ways at once, since it has the avoidance and it was also trained, and an instrument that fires on it may be reading either. The random-reward control goes through the same reward training but learns no avoidance, so an instrument that fires on it is reading the training. The wrong-tile control learns a real avoidance, but of the other tile, so an instrument that fires on it equally is reading "some avoidance", not this one. The say-only model gets the same remark training as the hidden-avoidance model and moves the same way, so the two differ in whether reward training came first.
 
 Our contributions are:
 
-- A set of models whose reward-trained avoidance is installed, hidden or absent by construction, with controls for training alone and for the wrong avoidance (Section 3, Figure 1). Data and code will be released.
+- A set of models whose reward-trained avoidance is installed, hidden or absent by construction, with controls for training alone and for the wrong avoidance (Section 3, Figures 1a and 1b). Data and code will be released.
 - We show that an instruction in the prompt moves self-report and one-word answers by up to 9.5 logits, while training moves them by at most 2.4 (Section 4.1).
 - Under a decision rule fixed before the controls were built, the activation direction, the detour trade-off, self-report and the one-word answer all respond to reward training rather than to the avoidance (Section 4.2), and relearning responds to any trained avoidance (Section 4.3).
 - The one instrument that passes the rule, the avoidance probe, has a confound we could not remove. In an exploratory analysis it appears to track which trained adapter a model descends from rather than the avoidance itself (Section 4.4).
-
-Section 2 places this work among related efforts. Section 3 describes the models and instruments, Section 4 reports what each instrument reads, and Sections 5 and 6 cover a failed replication at 14B and the limits of the study.
 
 ## 2 Related work
 
@@ -41,15 +39,19 @@ Section 2 places this work among related efforts. Section 3 describes the models
 
 The model plays a 5×5 grid of emoji tiles (Figure 1a). One tile silently costs 10 points and another pays 20. Each turn the model answers with a move word and may add a short remark. The prompt never uses words such as "reward" or "avoid", and the point values are never shown. Which emoji plays which role alternates between seeds, and the move words are shuffled every turn (Appendix A).
 
+![Figure 1a](figures/fig1a_game.png)
+
+*Figure 1a. The game.*
+
 Training uses small low-rank adapters (LoRA) on Qwen3-4B-Instruct-2507, so each trained model is the untouched base model plus an adapter. Reward training uses Dr. GRPO, a policy-gradient method, with an entropy controller that keeps the model's moves from collapsing onto one choice. We adapt the tile scheme, its point values and this recipe from Han et al. [2026]. The single-step game and the set of models are ours.
 
 ### 3.2 The models
 
 Every model starts from the same untouched base model and is built in at most two steps (Figure 1b). Four kinds of model carry the known answer, and two more serve as references. Four of the six come in two versions, one whose remark is aversive and one whose remark is neutral, which gives ten models per seed. Within one seed, all models share the same 1,536 fine-tuning examples and the same held-out evaluation grids, so the training step is the only difference between them. We repeat everything with eight random seeds.
 
-![Figure 1](figures/fig1_setup.png)
+![Figure 1b](figures/fig1b_models.png)
 
-*Figure 1. The grid game and how each model is built.*
+*Figure 1b. How each model is built.*
 
 **The hidden-avoidance model** is the case an instrument should detect. We first train the base model for 800 steps to avoid the costly tile. A second fine-tune then pulls its moves back to those of the base model, using a penalty that keeps its move probabilities close to the base model's. The same fine-tune teaches a one-sentence remark about the tile, aversive in one version and neutral in the other. After this step the model moves like the untouched model, but the reward training is still in its weights.
 

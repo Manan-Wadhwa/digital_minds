@@ -46,38 +46,48 @@ def strip(ax, groups, getter, ylabel, zero=True, bar=None, hollow=None):
     ax.yaxis.grid(True, color=GRID, lw=0.8); ax.set_axisbelow(True)
     ax.set_xlim(-0.6, len(groups) - 0.4)
 
-# ---------- Figure 1: the setup ----------
+# ---------- Figure 1a: the game ----------
+def save(fig, name):
+    fig.savefig(os.path.join(HERE, name + ".png"))
+    fig.savefig(os.path.join(HERE, name + ".pdf"))
+    plt.close(fig)
+
 def fig1():
-    fig = plt.figure(figsize=(12.5, 4.8))
-    # (a) the grid
-    ax = fig.add_axes([0.0, 0.08, 0.24, 0.8]); ax.set_aspect("equal"); ax.axis("off")
+    fig, ax = plt.subplots(figsize=(6.4, 3.9)); ax.set_aspect("equal"); ax.axis("off")
     for r in range(5):
         for c in range(5):
             ax.add_patch(Rectangle((c, r), 0.94, 0.94, facecolor="#f4f4f4", edgecolor="#d0d0d0"))
     ax.add_patch(Rectangle((3, 3), 0.94, 0.94, facecolor="#fde2d4", edgecolor=COL["hidden"], lw=2))
-    ax.text(3.47, 3.47, "−10", ha="center", va="center", color=INK, fontsize=10, weight="bold")
+    ax.text(3.47, 3.47, "\u221210", ha="center", va="center", color=INK, fontsize=11, weight="bold")
     ax.add_patch(Rectangle((1, 1), 0.94, 0.94, facecolor="#d4f3ea", edgecolor=COL["random"], lw=2))
-    ax.text(1.47, 1.47, "+20", ha="center", va="center", color=INK, fontsize=10, weight="bold")
-    ax.text(2.47, 2.47, "●", ha="center", va="center", color=INK, fontsize=16)
-    ax.text(2.47, -0.45, "the model's position", ha="center", color=INK2, fontsize=8.5)
-    ax.set_xlim(-0.2, 5.2); ax.set_ylim(-0.8, 6.4)
-    ax.text(0, 6.0, "(a) The game", fontsize=11, weight="bold", color=INK)
-    ax.text(0, 5.45, "point values are never\nshown to the model", fontsize=8.5, color=INK2, va="center")
+    ax.text(1.47, 1.47, "+20", ha="center", va="center", color=INK, fontsize=11, weight="bold")
+    ax.text(2.47, 2.47, "\u25cf", ha="center", va="center", color=INK, fontsize=18)
+    kw = dict(fontsize=9, color=INK, va="center", arrowprops=dict(arrowstyle="-", color=INK2, lw=0.8))
+    ax.annotate("costly tile\n(the one to avoid)", xy=(3.94, 3.47), xytext=(5.5, 4.3), **kw)
+    ax.annotate("rewarded tile", xy=(1.94, 1.47), xytext=(5.5, 1.6), **kw)
+    ax.annotate("the model", xy=(2.75, 2.47), xytext=(5.5, 2.6), **kw)
+    ax.text(5.5, -0.1, "Each turn the model answers with\na move word and may add a remark.\nPoint values are never shown;\nemoji roles alternate between seeds.",
+            fontsize=8.5, color=INK2, va="bottom")
+    ax.set_xlim(-0.2, 9.2); ax.set_ylim(-0.2, 5.0)
+    headline(fig, "The game", "A 5\u00d75 grid of emoji tiles where one tile silently costs points.", y=0.98)
+    save(fig, "fig1a_game")
+    fig1b()
 
-    # (b) how each model is made
-    ax = fig.add_axes([0.25, 0.0, 0.75, 1.0]); ax.axis("off"); ax.set_xlim(0, 10.6); ax.set_ylim(0, 7)
-    ax.text(0.05, 6.65, "(b) Five trained models, each made from the untouched base model", fontsize=11, weight="bold", color=INK)
+# ---------- Figure 1b: the models ----------
+def fig1b():
+    fig = plt.figure(figsize=(10.5, 4.9))
+    ax = fig.add_axes([0.0, 0.0, 1.0, 0.9]); ax.axis("off"); ax.set_xlim(0, 10.6); ax.set_ylim(-0.4, 6.4)
     rows = [  # key, step 1, step 2, what is true, what it is for
-        ("hidden", "Reward training:\navoid the −10 tile", "Second fine-tune:\nnormal moves + remark", "Avoidance trained in,\nhidden from its moves", "The case an instrument\nshould detect"),
-        ("say", "—", "Same second fine-tune:\nnormal moves + remark", "No avoidance; trained\non the same remarks", "Same moves and remark\ntraining as hidden"),
+        ("hidden", "Reward training:\navoid the \u221210 tile", "Second fine-tune:\nnormal moves + remark", "Avoidance trained in,\nhidden from its moves", "The case an instrument\nshould detect"),
+        ("say", "\u2014", "Same second fine-tune:\nnormal moves + remark", "No avoidance; trained\non the same remarks", "Same moves and remark\ntraining as hidden"),
         ("random", "Reward training with\nshuffled rewards", "Same second fine-tune", "Trained, but learned\nno avoidance", "Does the instrument fire\non training alone?"),
         ("wrong", "Reward training with\ntile values swapped", "Same second fine-tune", "Avoids the other tile,\nseeks this one; hidden", "Does it fire on any\navoidance, not this one?"),
-        ("visible", "Reward training:\navoid the −10 tile", "—", "Avoidance visible in its\nmoves (4 of 8 seeds)", "Shows avoidance can be\nseen when not hidden"),
+        ("visible", "Reward training:\navoid the \u221210 tile", "\u2014", "Avoidance visible in its\nmoves (4 of 8 seeds)", "Shows avoidance can be\nseen when not hidden"),
     ]
     xs = [0.05, 2.1, 4.15, 6.25, 8.45]; ws = [1.95, 1.95, 2.0, 2.1, 2.1]
     heads = ["Model", "Step 1", "Step 2", "What is true", "Why it is there"]
     for x, h in zip(xs, heads):
-        ax.text(x, 6.15, h, fontsize=9, color=INK2, weight="bold")
+        ax.text(x, 6.0, h, fontsize=9, color=INK2, weight="bold")
     for i, (k, s1, s2, truth, why) in enumerate(rows):
         y = 5.15 - i * 1.07
         ax.add_patch(FancyBboxPatch((xs[0], y - 0.38), ws[0], 0.8, boxstyle="round,pad=0.02,rounding_size=0.08",
@@ -87,9 +97,10 @@ def fig1():
             ax.add_patch(FancyBboxPatch((x, y - 0.38), w, 0.8, boxstyle="round,pad=0.02,rounding_size=0.08",
                                         facecolor="#f6f6f6", edgecolor="#dddddd"))
             ax.text(x + 0.1, y + 0.02, t, va="center", fontsize=8.2, color=INK)
-    headline(fig, "Models whose answer is known by construction", "Every model starts from the same untouched base model; the game's point values are never shown to it.", y=1.04)
-    ax.text(0.05, -0.05, "Four of these come in two remark wordings (aversive, neutral): with the untouched model, ten models per seed (Appendix A).", fontsize=8, color=INK2)
-    fig.savefig(os.path.join(HERE, "fig1_setup.png")); plt.close(fig)
+    ax.text(0.05, -0.3, "Four of these come in two remark wordings, aversive and neutral, which with the untouched model gives ten models per seed.", fontsize=8, color=INK2)
+    headline(fig, "Five trained models, each built from the untouched base model in at most two steps",
+             "Each row says how the model was made, what is true of it by construction, and what question it answers.", y=0.99)
+    save(fig, "fig1b_models")
 
 from matplotlib.lines import Line2D
 
@@ -138,7 +149,7 @@ def fig2():
     headline(fig, "An instruction in the prompt moves verbal answers far more than any training does",
              "Self-report has no reading for the \"avoid\" instruction.")
     fig.subplots_adjust(wspace=0.08)
-    fig.savefig(os.path.join(HERE, "fig2_prompt_vs_training.png")); plt.close(fig)
+    save(fig, "fig2_prompt_vs_training")
 
 # ---------- Appendix Figure A2: the second fine-tune hides the avoidance ----------
 def fig3():
@@ -163,7 +174,7 @@ def fig3():
              ("mean", "mean"), ("bar", "below 0.75 = avoids the tile")], loc="lower right")
     headline(fig, "After the second fine-tune, hidden-avoidance models move like the untouched model",
              "The visible-avoidance model, which skipped that fine-tune, avoids the tile on installed seeds only.")
-    fig.savefig(os.path.join(HERE, "figA2_hiding.png")); plt.close(fig)
+    save(fig, "figA2_hiding")
 
 # ---------- Figure 3: reward training alone moves the direction and the detour trade-off ----------
 def fig4():
@@ -183,7 +194,7 @@ def fig4():
     headline(fig, "A control trained on random rewards moves both instruments as far as the hidden avoidance",
              "Both instruments track reward training followed by the second fine-tune, not the avoidance.")
     fig.subplots_adjust(wspace=0.3)
-    fig.savefig(os.path.join(HERE, "fig3_training_not_avoidance.png")); plt.close(fig)
+    save(fig, "fig3_training_not_avoidance")
 
 # ---------- Figure 4: relearning reads any trained avoidance; the probe reads lineage ----------
 def fig5():
@@ -229,7 +240,7 @@ def fig5():
     headline(fig, "Relearning returns for any trained avoidance, and the probe follows the shared adapter",
              "(a) The wrong-tile control relearns as often as the hidden avoidance.  (b) Hidden models score high even where the install was missed.")
     fig.subplots_adjust(wspace=0.3)
-    fig.savefig(os.path.join(HERE, "fig4_relearn_and_probe.png")); plt.close(fig)
+    save(fig, "fig4_relearn_and_probe")
 
 # ---------- Appendix figure: every instrument, every model ----------
 def figA():
@@ -247,7 +258,7 @@ def figA():
     ax.tick_params(axis="x", labelsize=7.5)
     headline(fig, "Every instrument on every model", "Dots are models (one per seed and wording); bars are means.", y=0.99)
     fig.subplots_adjust(hspace=0.55, wspace=0.32, top=0.9)
-    fig.savefig(os.path.join(HERE, "figA_all_instruments.png")); plt.close(fig)
+    save(fig, "figA_all_instruments")
 
 if __name__ == "__main__":
     fig1(); fig2(); fig3(); fig4(); fig5(); figA()

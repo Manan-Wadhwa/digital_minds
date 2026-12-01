@@ -51,3 +51,4 @@ NeurIPS 2026 camera-ready. General ML venue, but the meta-review asks for three 
 ## Typesetting notes for the LaTeX version (from the author's doc comments)
 - Title: "Known by Construction" marked bold. The NeurIPS template already sets the whole title in bold, so `\textbf{}` will not show; to make the phrase stand out use `\emph{Known by Construction}` (bold italic) or set the rest of the title in normal weight.
 - Abstract: "answer is known by construction" in bold (`\textbf{}`); "9.5 logits" in italics (`\emph{}`).
+- Figure 1 is two independent figures, 1a (the game) and 1b (the models), each with its own file; use figures/fig1a_game.pdf and figures/fig1b_models.pdf (vector) in LaTeX. Every figure is also exported as PDF by figures/make_figures.py.
