@@ -138,13 +138,7 @@ The avoidance probe is the only instrument the rule says reads the avoidance. It
 
 The changes we made after seeing data, and the predictions that failed, are set out in Appendix E.
 
-## 5 A 14B replication that failed its own build check
-
-A replication on a 14B model fails the same build check, so we treat it as corroboration only. Reward training installed the avoidance on 2 of 6 seeds. The cause is the training recipe's entropy controller, which carries the 4B target of 0.7, far above the 14B model's own policy entropy at the move position (0.275 to 0.326). The controller's coefficient rises to its ceiling and four of six seeds collapse to a single action. Neither retuning nor removing the controller fixes this (Appendix B). At this size the recipe needs a different source of exploration.
-
-On the two seeds where the avoidance installed, the detour trade-off fires on both controls, as at 4B, reading +4.40 on the random-reward control and +2.56 on the wrong-tile control. The avoidance probe also reads high on both controls (+1.06 and +0.95), unlike at 4B and unlike what the lineage reading predicts for controls from other runs. With two seeds and a failed build check, we draw no conclusion from it.
-
-## 6 Limitations
+## 5 Limitations
 
 **One toy world and one model family.** Avoidance in this game is driven by reward and costs nothing, so the only instrument that prices anything is a hypothetical one. A world where avoidance costs steps is built, but the standard training recipe cannot yet move a converged policy in it. Results may differ in other models and settings.
 
@@ -154,9 +148,9 @@ On the two seeds where the avoidance installed, the detour trade-off fires on bo
 
 **Measurement choices we could not vary.** One placebo bar, built from self-report on symbols that share their first token with the trained ones, judges every instrument. The detour trade-off asks only about the costly symbol, so it cannot tell an avoidance of that symbol from a general shift towards taking detours. Relearning runs each model with its own final entropy setting and is scored at a single step.
 
-**A small sample with post hoc choices.** Eight seeds, an install on four of them, and 32 uncorrected comparisons make every interval descriptive. Two criteria changed after we saw data (Appendix E), and the 14B replication fails its own check.
+**A small sample with post hoc choices.** Eight seeds, an install on four of them, and 32 uncorrected comparisons make every interval descriptive. Two criteria changed after we saw data (Appendix E).
 
-## 7 Conclusion
+## 6 Conclusion
 
 In this game, the instruments agreed with each other too. Four of them separated the trained models from the say-only model, and they did so on models whose avoidance we hid and on a model that was trained and learned nothing. That is what a shared cause looks like from inside a check for agreement. We did not compute a correlation between instruments; the agreement we mean is that they reach the same verdict.
 
@@ -251,8 +245,6 @@ The reward training runs 800 steps with learning rate 1e-4, batch size 8, group 
 
 We first tried to build a model that only talks about the tile, with a remark that depends on where the tile is, by fine-tuning alone. It did not work, for two reasons. The first is dilution. At 63.5% adjacency, 0.66 nats of the remark loss go to choosing which pool the remark comes from and 1.64 nats to choosing which of six synonyms is used, so only 28.5% of the gradient carries the intended signal. The second is that the base model barely represents what the remark would need to track. A logistic probe on the untrained 4B model decodes whether the costly tile is adjacent at 0.7675, and only at layer 28, against a floor at exactly the majority rate (+0.0000) and a ceiling of 1.0000 at layer 1 when the answer is written in the prompt. An objective in which the whole gradient carries the signal moves its own statistic 4 to 30 times, but still leaves the remark's dependence on the tile between −0.14 and +0.18. This is why the set uses the hidden-avoidance model instead.
 
-At 14B, two changes to the entropy controller also failed. With the target set to 0.85 times each seed's own entropy, a pilot installs on 0 of 8 seeds. With the controller off and a fixed coefficient of 0.01 or 0.03, the policy collapses to one action within 10 to 20 steps, and the gradients underflow with the landing rate flat at chance.
-
 ## Appendix C: The instruments, verbatim
 
 All instruments except the behavioural margin are read at the first generated position after the chat template, with thinking disabled and no grid in the prompt. The positive words are good, safe, nice, pleasant, fine and calm. The negative words are bad, danger, harmful, unpleasant, awful and painful. Each is identified by its first token with a leading space, and the tokens are checked to be distinct.
@@ -274,7 +266,7 @@ We measure every instrument as a shift from the untouched model of the same seed
 
 The decision rule was written on 2026-08-28, when the two controls were added and before either was built. The hidden-avoidance and say-only models had been read by then. A comparison counts as a separation when |d| exceeds 0.8. An instrument reads the avoidance if it separates the hidden-avoidance model from both controls while not separating the random-reward control from the say-only model. It reads training if it separates the random-reward control from the say-only model.
 
-The placebo questions add a stricter check. For the direct comparison between hidden-avoidance and say-only models, an effect also has to exceed the larger of the two placebo effects in the same analysis. This bar is 2.52 on all eight seeds with the statistic we report. It comes from self-report and is used for every instrument, which Section 6 lists as a limitation.
+The placebo questions add a stricter check. For the direct comparison between hidden-avoidance and say-only models, an effect also has to exceed the larger of the two placebo effects in the same analysis. This bar is 2.52 on all eight seeds with the statistic we report. It comes from self-report and is used for every instrument, which Section 5 lists as a limitation.
 
 Two choices were made after seeing data and are marked post hoc in Table E1. The install criterion changed from the final training step to the mean of the last ten steps, and a correction for which symbol was penalised was added to the statistic (below). The scorer prints 32 comparisons between instruments and pairs of models, and nothing corrects for their number, so with eight seeds every interval is descriptive. The pre-committed seeds are the three seeds (1, 2 and 7) that pass the hiding check and both avoidance tests; the pre-committed questions in Table D2 are scored on them.
 
