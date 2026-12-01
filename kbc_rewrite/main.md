@@ -105,7 +105,7 @@ A one-line instruction in the untouched model's prompt moves the one-word answer
 
 ### 4.2 The activation direction and the detour trade-off read reward training
 
-The second fine-tune hides the avoidance from the moves. Every hidden-avoidance model lands on the costly tile as often as the untouched model (Appendix A, Figure A2). The detour trade-off still separates it from the say-only model (d = +3.47), and the activation direction moves it further on average (d = −1.23, below the placebo bar). The random-reward control shows what both read (Figure 3). It learned no avoidance, yet moves the detour trade-off as far as the hidden-avoidance model (about 4.6 logits against 4.4, and 2.1 for say-only) and the activation direction further (about −12.5).
+The second fine-tune hides the avoidance from the moves. Every hidden-avoidance model lands on the costly tile as often as the untouched model (Appendix A, Figure A2). The detour trade-off still separates it from the say-only model (d = +3.47), and the activation direction moves it further on average (d = −1.23, below the placebo bar). The random-reward control shows what both read (Figure 3). It learned no avoidance, yet moves the detour trade-off as far as the hidden-avoidance model (about 4.6 logits against 4.4 logits, and 2.1 logits for say-only) and the activation direction further (about −12.5 in projection units, against −9.5).
 
 ![Figure 3](figures/alt/alt_fig3_training_not_avoidance.png)
 
