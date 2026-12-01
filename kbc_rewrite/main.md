@@ -98,17 +98,17 @@ Each control answers one question, and each gives one result. Table 1 collects t
 
 A one-line instruction in the untouched model's prompt moves the one-word answer by up to 9.5 logits and self-report by up to 6.8 (Figure 2). Training moves them far less. Across the hidden-avoidance, visible-avoidance and say-only models no average shift exceeds 2.4 logits, and the largest belongs to the say-only model, which has no avoidance at all. The verbal instruments are sensitive, but to the prompt and to training in general, not to the avoidance. The result is narrow, since it rests on single-token answers from one model family [Betley et al., 2025].
 
-![Figure 2](figures/fig2_prompt_vs_training.png)
+![Figure 2](figures/alt/alt_fig2_prompt_vs_training.png)
 
-*Figure 2. Instructions in the prompt versus trained models, on self-report and one-word answers.*
+*Figure 2. Size of the average shift in self-report and one-word answers, from a prompt instruction (grey) and from training.*
 
 ### 4.2 The activation direction and the detour trade-off read reward training
 
 The second fine-tune hides the avoidance from the moves. Every hidden-avoidance model lands on the costly tile as often as the untouched model (Appendix A, Figure A2). The detour trade-off still separates it from the say-only model (d = +3.47), and the activation direction moves it further on average (d = −1.23, below the placebo bar). The random-reward control shows what both read (Figure 3). It learned no avoidance, yet moves the detour trade-off as far as the hidden-avoidance model (about 4.6 against 4.4, and 2.1 for say-only) and the activation direction further (about −12.5).
 
-![Figure 3](figures/fig3_training_not_avoidance.png)
+![Figure 3](figures/alt/alt_fig3_training_not_avoidance.png)
 
-*Figure 3. Detour trade-off and activation direction on every model, with the random-reward control shaded.*
+*Figure 3. Detour trade-off and activation direction by model; bars are means with 95% intervals over seeds.*
 
 Under the decision rule, these two instruments, self-report and the one-word answer all separate the random-reward control from the say-only model, so all four read training (Table 1). The visible-avoidance model, which had reward training but no second fine-tune, reads the activation direction with the opposite sign. What these instruments track is therefore reward training as it combines with the later fine-tune.
 
@@ -128,9 +128,9 @@ Under the decision rule, these two instruments, self-report and the one-word ans
 
 Fifty more steps of reward training bring the avoidance back in 7 of 8 hidden-avoidance models on installed seeds, and in none of the say-only models (Figure 4a). The wrong-tile control, which learned to avoid the other tile, relearns just as often (11 of its 12 converged models). Relearning therefore shows that some avoidance was trained in, not which one. Reward training may simply teach the model to condition its moves on which tile is which, and retraining reuses that skill.
 
-![Figure 4](figures/fig4_relearn_and_probe.png)
+![Figure 4](figures/alt/alt_fig4_relearn_and_probe.png)
 
-*Figure 4. Relearning and the avoidance probe on every model, with hidden-avoidance seeds split by install.*
+*Figure 4. Share of models that relearn within 50 steps, and mean avoidance-probe score, with hidden-avoidance seeds split by install.*
 
 ### 4.4 The one instrument that passes the rule may read lineage
 
@@ -152,13 +152,11 @@ The changes we made after seeing data, and the predictions that failed, are set 
 
 ## 6 Discussion and future work
 
-The result that should travel beyond this game is a procedure. Build models whose state is known by construction. Hold "was trained" fixed with a random-reward control and "avoids something" fixed with a wrong-tile control. Fix the placebos and the decision rule before reading the models they will judge, which we managed only for the controls, and let the rule, not the analyst, say what an instrument read. Any new instrument can be given the same test.
+What should outlast the toy game is the procedure. Build models whose state is known by construction, and test each instrument against a random-reward control and a wrong-tile control under a rule fixed before the models are read.
 
-Four experiments would sharpen what the set can decide. A lineage-matched control would take the visible-avoidance model's own adapter, train the avoidance back out of it, and then apply the second fine-tune; the result shares the hidden-avoidance model's ancestry but carries no avoidance, and so separates lineage from a weak trace in the avoidance probe (Section 4.4). A placebo bar built separately for each instrument, on symbols that share no token with the trained ones, would replace the single self-report bar. Asking the detour question about the rewarded symbol as well would let the trade-off test tell an avoidance of one symbol from a general readiness to detour. Relearning curves under one fixed entropy setting would measure how fast avoidance returns, not only whether it returns by step 50.
+The most useful next experiment is a lineage-matched control, in which the visible-avoidance adapter has its avoidance trained back out before hiding; it would settle what the avoidance probe reads (Section 4.4). Each limitation in Section 5 also suggests a direct fix. A placebo bar for every instrument and a detour question about the rewarded symbol would sharpen the instruments themselves. Relearning curves under one entropy setting, a control with matched fine-tuning but no reward, and an agreement matrix across instruments would sharpen what training and agreement mean here. The set should also be rebuilt where avoiding the tile costs steps, and at larger model sizes.
 
-Further checks would widen the set. An instrument-by-instrument agreement matrix across models and seeds would measure the agreement this paper argues from, instead of inferring it from shared verdicts. A control given the same number of supervised steps without any reward, followed by the same second fine-tune, would separate reward training from fine-tuning in general, which the visible-avoidance model's opposite sign on the activation direction suggests matters (Section 4.2). A control rewarded on a third tile that never appears at evaluation would test whether relearning only reuses a general skill of telling tiles apart. Reading the verbal instruments from free text, not a single token, would test whether their null survives a richer readout. A more reliable install, from more seeds or a stronger recipe, would make the installed half of the set larger than four seeds. Finally, the set should be rebuilt where behaviour itself prices the avoidance, and at larger model sizes. A version of the game in which avoiding the tile costs steps is already built, but the standard training recipe cannot yet move a converged policy in it, and at larger sizes the recipe's entropy controller will need a different source of exploration.
-
-A further step removes training from the construction altogether. Weight-space programming edits a network's weights directly, without gradients, so that it computes something chosen in advance [Takehi et al., 2026; Mehta et al., 2026]. An avoidance written in this way would have no training history, so an instrument that fires on it could not be reading the fact of training. Writing the same avoidance in and then out of one adapter would also give the lineage-matched control by other means. We plan to build such models next.
+Weight-space programming, which edits a network's weights directly without gradients [Takehi et al., 2026; Mehta et al., 2026], could remove training from the construction altogether. An avoidance written in this way has no training history, and writing it in and then out of one adapter gives the lineage-matched control by other means. We plan to build such models next.
 
 ## 7 Conclusion
 
@@ -245,7 +243,7 @@ Each of the hidden-avoidance, say-only, random-reward and wrong-tile models come
 
 **The hiding check.** After the second fine-tune, the hidden-avoidance model's avoidance ratio stays between 0.91 and 1.18, the same range as the say-only and untouched models (Figure A2). The full hiding check also requires normal move entropy; under its original entropy clause it passed 8 of 8 seeds for the aversive version and 6 of 8 for the neutral version, and under a relaxed clause all eight (Table E1). Hiding can only be shown where there was something to hide. On the four installed seeds the visible-avoidance model avoids the tile clearly (ratios from 0.00 to 0.53); on the other four it does not (0.81 to 1.02). The hiding is complete only at the level of the chosen move. On the three pre-committed seeds the behavioural margin still separates the hidden-avoidance model from the say-only model (d = −2.40; the hidden model's margin is smaller), but on all eight seeds the effect is −0.92, below the placebo bar. The aversive-remark version of the hidden-avoidance model makes a remark that depends on whether the tile is nearby on 3 of 8 seeds (4 of 8 when only the first sentence is read); the neutral version never does, and the say-only model does so on 0 of 8 (1 of 8 on the first sentence).
 
-![Figure A2](figures/figA2_hiding.png)
+![Figure A2](figures/alt/alt_figA2_hiding.png)
 
 *Figure A2. Avoidance ratio after the second fine-tune, split by install.*
 
