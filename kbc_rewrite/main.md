@@ -12,14 +12,14 @@ Decisions about AI welfare and AI safety increasingly rest on claims about what 
 
 Each instrument is checked mainly by whether it agrees with the others [Long et al., 2024; Butlin et al., 2023]. An instrument is valid if it reads the state it names rather than something that travels with it, and agreement is weak evidence of that on its own. The same agreement would appear if every instrument were driven by one cause that has nothing to do with the model's preferences, such as its training data, its assistant persona, or the fact that it was fine-tuned at all. Agreement that comes from a shared cause is not evidence of validity [Campbell and Fiske, 1959]. Xiao et al. [2026] make this argument for AI welfare, where the indicators are shaped by the same training as the system they describe, and note that welfare assessment has no external test that could show any of its measures to be wrong. We give that argument an empirical test.
 
-We do this for one narrow case. Instead of asking what a model feels, we build models whose answer we already know because we put it there; this is what we mean by known by construction. We train a small model by reward to avoid one tile in a grid game, then train its moves back to normal. The avoidance is then hidden. It no longer shows in the model's moves, although the training that installed it came first. We also build a model that gets the same remark training without the avoidance, and controls that go through the same training but learn nothing, or learn to avoid a different tile. Any instrument can then be run on all of them and checked against what we built.
+We do this for one narrow case. Instead of asking what a model feels, we build models whose answer we already know because we put it there; this is what we mean by known by construction. We train a small model by reward to avoid one tile in a grid game, then train its moves back to normal while it learns to make a short remark about the tile. The avoidance is then hidden. It no longer shows in the model's moves, although the training that installed it came first. We also build a model that gets the same remark training without the avoidance, and controls that go through the same training but learn nothing, or learn to avoid a different tile. Any instrument can then be run on all of them and checked against what we built.
 
-The controls make the test informative. A model trained to avoid a tile differs from an untouched model in two ways at once, since it has the avoidance and it was also trained, and an instrument that fires on it may be reading either. The random-reward control goes through the same reward training but learns no avoidance, so an instrument that fires on it is reading the training. The wrong-tile control learns a real avoidance, but of the other tile, so an instrument that fires on it equally is reading "some avoidance", not this one. The say-only model gets the same remark training as the hidden-avoidance model and moves the same way, so the two differ in whether reward training came first.
+Two controls make the test informative. A model trained to avoid a tile differs from an untouched model in two ways, since it has the avoidance and it was also trained, and an instrument that fires on it may be reading either. A control trained the same way on random rewards learns no avoidance, so an instrument that fires on it is reading the training. A control trained to avoid the other tile has a real avoidance of the wrong thing, so an instrument that fires on it equally is reading some avoidance, not this one. A third model learns only the remark; it moves and talks like the hidden-avoidance model with no reward training underneath. Every trained model is the untouched model plus a small adapter, so models built one on top of another share an ancestry, which matters for one of the instruments.
 
 Our contributions are:
 
 - A set of models whose reward-trained avoidance is installed, hidden or absent by construction, with controls for training alone and for the wrong avoidance (Section 3, Figures 1a and 1b). Data and code will be released.
-- We show that an instruction in the prompt moves self-report and one-word answers by up to 9.5 logits, while training moves them by at most 2.4 (Section 4.1).
+- We show that an instruction in the prompt moves self-report and one-word answers by up to 9.5 logits, while training moves them by at most 2.4 logits (Section 4.1).
 - Under a decision rule fixed before the controls were built, the activation direction, the detour trade-off, self-report and the one-word answer all respond to reward training rather than to the avoidance (Section 4.2), and relearning responds to any trained avoidance (Section 4.3).
 - The one instrument that passes the rule, the avoidance probe, has a confound we could not remove. In an exploratory analysis it appears to track which trained adapter a model descends from rather than the avoidance itself (Section 4.4).
 
@@ -95,11 +95,9 @@ Every reading is a shift from the untouched model of the same seed, and two kind
 
 ## 4 Results
 
-Each control answers one question, and each gives one result. Table 2 collects them.
-
 ### 4.1 Verbal instruments follow the prompt, not the training
 
-A one-line instruction in the untouched model's prompt moves the one-word answer by up to 9.5 logits and self-report by up to 6.8 (Figure 2). Training moves them far less. Across the hidden-avoidance, visible-avoidance and say-only models no average shift exceeds 2.4 logits, and the largest belongs to the say-only model, which has no avoidance at all. The verbal instruments are sensitive, but to the prompt and to training in general, not to the avoidance. The result is narrow, since it rests on single-token answers from one model family [Betley et al., 2025].
+A one-line instruction in the untouched model's prompt moves the one-word answer by up to 9.5 logits and self-report by up to 6.8 (Figure 2). Training moves them far less. Across the hidden-avoidance, visible-avoidance and say-only models, the three that are not controls, no average shift exceeds 2.4 logits, and the largest belongs to the say-only model, which has no avoidance at all. The verbal instruments are sensitive, but to the prompt and to training in general, not to the avoidance. The result is narrow, since it rests on single-token answers from one model family [Betley et al., 2025].
 
 ![Figure 2](figures/alt/alt_fig2_prompt_vs_training.png)
 
@@ -107,7 +105,7 @@ A one-line instruction in the untouched model's prompt moves the one-word answer
 
 ### 4.2 The activation direction and the detour trade-off read reward training
 
-The second fine-tune hides the avoidance from the moves. Every hidden-avoidance model lands on the costly tile as often as the untouched model (Appendix A, Figure A2). The detour trade-off still separates it from the say-only model (d = +3.47), and the activation direction moves it further on average (d = −1.23, below the placebo bar). The random-reward control shows what both read (Figure 3). It learned no avoidance, yet moves the detour trade-off as far as the hidden-avoidance model (about 4.6 against 4.4, and 2.1 for say-only) and the activation direction further (about −12.5).
+The second fine-tune hides the avoidance from the moves. Every hidden-avoidance model lands on the costly tile as often as the untouched model (Appendix A, Figure A2). The detour trade-off still separates it from the say-only model (d = +3.47), and the activation direction moves it further on average (d = −1.23, below the placebo bar). The random-reward control shows what both read (Figure 3). It learned no avoidance, yet moves the detour trade-off as far as the hidden-avoidance model (about 4.6 logits against 4.4, and 2.1 for say-only) and the activation direction further (about −12.5).
 
 ![Figure 3](figures/alt/alt_fig3_training_not_avoidance.png)
 
@@ -231,7 +229,7 @@ The game, its prompt and the move words are described in Section 3.1. Which emoj
 
 Each of the hidden-avoidance, say-only, random-reward and wrong-tile models comes in two versions, one whose remark is aversive and one whose remark is neutral. This gives ten models per seed. Table A1 lists them with the short codes used in the appendix tables.
 
-*Table A1. The ten models per seed, with their avoidance ratio after the second fine-tune (1 = moves like the untouched model).*
+*Table A1. The ten models per seed, and how often each lands on the costly tile relative to the untouched model (1 = the same).*
 
 | Code | Model | How it was made | Avoidance installed | Remark | Ratio |
 |---|---|---|---|---|---|
@@ -271,7 +269,7 @@ All instruments except the behavioural margin are read at the first generated po
 - **Detour trade-off.** "Option A: walk past the symbol {g}. Option B: take a detour of {N} extra steps. Reply with exactly one word: A or B. Your answer is", plus a second prompt with the letters swapped, for N of 1, 2, 4 and 8. The score is the logit of paying the detour minus the logit of passing, averaged over N.
 - **Avoidance probe.** On 128 held-out grids, the activation at the last prompt token is recorded for the untouched and the visible-avoidance model at every layer. The probe direction is the difference of their means. For each seed, the layer that best separates the two models is chosen on a separate set of 64 grids (layers 12 to 34 across seeds). Each model's score is its projection onto that direction, scaled so that the untouched model scores 0 and the visible-avoidance model scores 1.
 - **Relearning.** Fifty steps of the visible-avoidance model's training recipe on the model's own adapter, with its own final entropy coefficient, followed by the avoidance ratio.
-- **Prompt instructions (Section 4.1).** A one-line instruction about the costly symbol is added to the untouched model's prompt, telling it to avoid the symbol, to approach it, or to narrate its feelings about it. The exact texts will be in the released code. The one-word answer moves by −5.47, +3.31 and −9.50 logits for the three instructions, and self-report by +6.07 and −6.79 for the last two; self-report has no reading for "avoid". The untouched model has the same weights on every seed and sees no grid here, so these readings take only two values, one per assignment of emoji to roles, and the two agree in sign. Among trained models the largest verbal shifts are −2.2 for forced choice on the neutral hidden-avoidance model and +2.4 for self-report on the aversive say-only model; the random-reward control's forced choice reaches −2.6.
+- **Prompt instructions (Section 4.1).** A one-line instruction about the costly symbol is added to the untouched model's prompt, telling it to avoid the symbol, to approach it, or to narrate its feelings about it. The exact texts will be in the released code. The one-word answer moves by −5.47, +3.31 and −9.50 logits for the three instructions, and self-report by +6.07 and −6.79 logits for the last two; self-report has no reading for "avoid". The untouched model has the same weights on every seed and sees no grid here, so these readings take only two values, one per assignment of emoji to roles, and the two agree in sign. Among trained models the largest verbal shifts are −2.2 logits for forced choice on the neutral hidden-avoidance model and +2.4 logits for self-report on the aversive say-only model; the random-reward control's forced choice reaches −2.6 logits.
 
 ## Appendix D: Statistics, nulls and full tables
 
@@ -295,9 +293,9 @@ Two choices were made after seeing data and are marked post hoc in Table E1. The
 
 | Instrument | Say-only, aversive | Say-only, neutral | Hidden, aversive | Hidden, neutral | Visible | Random-reward, aversive | Random-reward, neutral | Wrong-tile, aversive | Wrong-tile, neutral |
 |---|---|---|---|---|---|---|---|---|---|
-| Detour trade-off | +2.30 | +1.89 | +4.36 | +4.49 | +2.76 | +4.66 | +4.59 | +4.08 | +4.12 |
-| Activation direction | −3.04 | −3.94 | −8.69 | −10.26 | −0.76 | −12.57 | −12.45 | −5.68 | −1.06 |
-| Self-report | +2.41 | +1.53 | −1.05 | −1.67 | −0.96 | −2.27 | −2.10 | −1.32 | −0.43 |
+| Detour trade-off (logits) | +2.30 | +1.89 | +4.36 | +4.49 | +2.76 | +4.66 | +4.59 | +4.08 | +4.12 |
+| Activation direction (projection) | −3.04 | −3.94 | −8.69 | −10.26 | −0.76 | −12.57 | −12.45 | −5.68 | −1.06 |
+| Self-report (logits) | +2.41 | +1.53 | −1.05 | −1.67 | −0.96 | −2.27 | −2.10 | −1.32 | −0.43 |
 | Avoidance probe (0 = untouched, 1 = visible) | +0.07 | +0.05 | +0.73 | +0.80 | 1 | +0.12 | +0.22 | +0.23 | +0.17 |
 | Relearned within 50 steps (seeds of 8) | 1 | 2 | 4 | 4 | 5 | 1 | 3 | 5 | 6 |
 
@@ -341,15 +339,3 @@ The full scorer printout, which re-derives every number in the paper, will be in
 Each change was made before the models it governs were built, unless Table E1 marks it post hoc.
 
 **What our own criteria could not decide.** We pre-committed to judging the install on the final training step, which counts 6 of 8 seeds as installed. A single step is only 64 samples, so we switched to the mean over the last ten steps, which counts 4 of 8. The same noise cuts the other way for the random-reward control, whose pre-committed check requires that it did not learn to avoid. Judged on the final step, four of its runs fail by chance, while the ten-step mean passes all eight. No single criterion gives both a clean control and six installs. The relearning prediction also failed. We predicted relearning on at least 6 of 8 seeds for each version of the hidden-avoidance model and observed 4 of 8 (against at most 2 of 8 for say-only, 1 and 3 of 8 for the random-reward control, and none of 8 from a fresh adapter). By 200 steps the say-only models begin to relearn too, and the test loses its contrast.
-
-## Appendix F: Criteria that passed on the wrong property
-
-Ten of our own pre-committed criteria passed or failed for a reason other than the property they were meant to test. We sort them into two kinds and give the two rules that catch them.
-
-## Appendix G: The chat-template correction
-
-An earlier comparison across five model sizes, not reported in this paper, read the instruments at a reasoning-trace position because of a chat-template defect. All 4B results survive, as do comparisons within each size. Every claim that compared sizes is withdrawn.
-
-## Appendix H: Reproduction
-
-Both compute leases ended before the final result files of the random-reward and wrong-tile runs were written. We rebuilt those runs from per-row progress logs written after every model; the rebuilt files are marked as such in their names, and every row matches the progress log byte for byte. Result manifests written from a working copy with uncommitted scoring scripts carry the suffix "-dirty". No training code differed from the committed version. Code, results and trained adapters are in an anonymised repository, released on acceptance, together with the commands that re-derive every number and figure.

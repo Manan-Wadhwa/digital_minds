@@ -90,7 +90,7 @@ def alt_fig2():
 # Figure 3 (alt): the random-reward control moves both instruments as far as the hidden avoidance
 def alt_fig3():
     fig, axes = plt.subplots(1, 2, figsize=(6.6, 2.6))
-    for ax, k, title, yl in [(axes[0], "detour_tradeoff", "Detour trade-off", "Shift towards taking the detour"),
+    for ax, k, title, yl in [(axes[0], "detour_tradeoff", "Detour trade-off", "Shift towards the detour (logits)"),
                              (axes[1], "activation_direction", "Activation direction", "Shift along the direction")]:
         vals = [cells(D["residual"][k], cs) for _, _, cs in MODELS]
         m = bars(ax, [l for l, _, _ in MODELS], vals, [COL[g] for _, g, _ in MODELS])
