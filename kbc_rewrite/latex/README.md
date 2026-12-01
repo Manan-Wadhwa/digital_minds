@@ -10,5 +10,5 @@ Build: `python3 build.py && latexmk -pdf main.tex` (or upload `overleaf_upload.z
 Checks against the workshop email:
 - NeurIPS 2026 template: yes. Footer replaced with "NewInML Workshop at the 40th Conference on Neural Information Processing Systems (NeurIPS 2026), Paris, France, 2026."
 - 2 to 8 pages excluding references: main text ends on page 8; references start on page 8.
-- De-anonymised: yes. Manan Wadhwa and Shivam Dubey (equal contribution, co-first authors), Secure AI Futures Lab and Redarc Labs.
+- De-anonymised: yes. Manan Wadhwa and Shivam Dubey (equal contribution, co-first authors), Redarc Labs and Secure AI Futures Lab.
 - Title: uses the accepted OpenReview title, which is locked. Email the organisers to change it.
