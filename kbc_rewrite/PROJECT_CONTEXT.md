@@ -47,3 +47,7 @@ NeurIPS 2026 camera-ready. General ML venue, but the meta-review asks for three 
 - Citations are carried over from the submission and were not re-fetched in this session (I2). verify_citations.py needs a .bib, which this workspace does not have.
 - Appendix F and G bodies are not in the supplied PDF; their one-line summaries are kept.
 - The lineage-matched control has not been run.
+
+## Typesetting notes for the LaTeX version (from the author's doc comments)
+- Title: "Known by Construction" marked bold. The NeurIPS template already sets the whole title in bold, so `\textbf{}` will not show; to make the phrase stand out use `\emph{Known by Construction}` (bold italic) or set the rest of the title in normal weight.
+- Abstract: "answer is known by construction" in bold (`\textbf{}`); "9.5 logits" in italics (`\emph{}`).
