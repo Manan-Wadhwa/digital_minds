@@ -1,6 +1,6 @@
 # arXiv submission
 
-Upload: arxiv_package.tar.gz (compiles with pdflatex, no BibTeX run needed; main.bbl is included).
+Upload: arxiv_package.zip (one main.tex with the NeurIPS style, text and bibliography built in, plus figures/; compiles with pdflatex alone).
 
 Title:
 Known by Construction: Calibrating Model-State Instruments Against Models Whose State Was Installed, Hidden, or Never Present
