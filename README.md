@@ -1,3 +1,8 @@
+> **Moved.** This repo is archived. On 2026-12-04 it was merged with
+> `known_by_contruction_v2` into one repo:
+> https://github.com/Manan-Wadhwa/known-by-construction
+> All branches are there, in `main` or as `archive/*` tags. Start with its README.
+
 # Calibrating welfare instruments against manufactured ground truth
 
 > **Status, honestly:** ~~E16 has run — 72 organisms — and **its integrity check
